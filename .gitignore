@@ -61,3 +61,4 @@ registry/db/*.json
 APIServer/APIServer.ini
 APIServer/APIServer.service
 APIServer/wsgi.py
+agents.md
