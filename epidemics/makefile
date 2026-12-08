@@ -16,12 +16,12 @@ lint: $(patsubst %.py,%.pylint,$(PYTHONFILES))
 tests: pytests lint
 
 pytests: FORCE
-	nosetests --exe --with-coverage --cover-package=epidemics
+	python3 -m pytest --cov=epidemics --cov-report=term tests
 
 # test a python file:
 %.py: FORCE
 	$(PYLINT) $(PYLINTFLAGS) $@
-	nosetests tests.test_$* --nocapture
+	python3 -m pytest -s tests/test_$*.py
 
 %.pylint:
 	$(PYLINT) $(PYLINTFLAGS) $*.py

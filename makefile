@@ -54,6 +54,9 @@ models.json: $(MODELJSON_FILES)
 prod_pkgs: FORCE
 	pip3 install -r $(REQ_DIR)/requirements.txt
 
+# rebuild.sh (on PythonAnywhere) calls this:
+prod_env: prod_pkgs
+
 dev_pkgs: FORCE
 	pip3 install -r $(REQ_DIR)/requirements-dev.txt
 
@@ -114,7 +117,7 @@ jstests: FORCE
 	cd $(REACT_TOP); make tests
 
 dockertests:
-	docker build -t gcallah/$(REPO) docker/
+	docker build -t gcallah/$(REPO) -f $(DOCKER_DIR)/Dockerfile .
 
 github:
 	- git commit -a
@@ -131,12 +134,12 @@ yaml_test:
 
 # dev container has dev tools
 dev_container: $(DOCKER_DIR)/Dockerfile $(REQ_DIR)/requirements.txt $(REQ_DIR)/requirements-dev.txt
-	docker build -t gcallah/$(REPO)-dev docker
+	docker build -t gcallah/$(REPO)-dev -f $(DOCKER_DIR)/Dockerfile .
 
 # prod container has only what's needed to run
 prod_container: $(DOCKER_DIR)/Deployable $(REQ_DIR)/requirements.txt
 	docker system prune -f
-	docker build -t gcallah/$(REPO) docker --no-cache --build-arg repo=$(REPO) -f $(DOCKER_DIR)/Deployable
+	docker build -t gcallah/$(REPO) --no-cache --build-arg repo=$(REPO) -f $(DOCKER_DIR)/Deployable .
 
 # deploy prod containerr
 deploy_container: prod_container

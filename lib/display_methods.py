@@ -212,7 +212,6 @@ def get_marker(var, i):
 class BarGraph():
     def __init__(self, title, varieties, data_points,
                  anim=False, data_func=None, is_headless=False, legend_pos=4):
-        global anim_func
         self.title = title
         self.anim = anim
         self.data_func = data_func
@@ -286,7 +285,6 @@ class LineGraph():
 
     def __init__(self, title, varieties, data_points, attrs,
                  anim=False, data_func=None, is_headless=False):
-        global anim_func
 
         plt.close()
         self.legend = []
@@ -407,7 +405,6 @@ class ScatterPlot():
         `varieties` contains the different types of entities to show in the
         plot, which will get assigned different colors and perhaps markers.
         """
-        global anim_func
 
         plt.close()
         self.scats = None

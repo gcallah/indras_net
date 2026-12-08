@@ -67,7 +67,6 @@ def set_up(props=None):
     """
     A func to set up run that can also be used by test code.
     """
-    global max_utility
     pa = init_props(MODEL_NAME, props, model_dir="capital")
     trader_group = Composite("trader", {"color": BLUE},
                              member_creator=create_trader,

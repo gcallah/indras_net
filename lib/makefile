@@ -25,7 +25,7 @@ tests: pytests lint
 
 # test a python file:
 %.py: FORCE
-	nosetests tests.test_$* --nocapture
+	python3 -m pytest -s tests/test_$*.py
 	$(PYLINT) $(PYLINTFLAGS) $@
 
 nocrud:

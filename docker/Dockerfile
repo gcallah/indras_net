@@ -1,9 +1,8 @@
-FROM python:3.6.0
+FROM python:3.14
 
-ENV reqs ../requirements
-
-COPY ${reqs}/requirements.txt /requirements.txt
-COPY ${reqs}/requirements-dev.txt /requirements-dev.txt
+# Build from the repo root: docker build -f docker/Dockerfile .
+COPY requirements.txt /requirements.txt
+COPY requirements-dev.txt /requirements-dev.txt
 
 RUN pip install --upgrade pip
 

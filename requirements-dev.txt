@@ -1,6 +1,6 @@
 -r requirements.txt
 jupyter
-flake8
-coverage
-nose
-urllib3
+flake8>=7
+coverage>=7
+pytest>=8
+pytest-cov>=6

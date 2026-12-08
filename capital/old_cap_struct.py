@@ -214,8 +214,6 @@ def set_up(props=None):
 
 
 def main():
-    global resource_holders
-    global entrepreneurs
 
     (blue_group, red_group) = set_up()
 

@@ -12,8 +12,9 @@ setup(name='indras_net',
                                  "tests"]),
     install_requires=[
         "networkx",
-        "numpy", 'propargs', 'matplotlib'
+        "numpy>=2.3", "propargs>=0.0.20", "matplotlib>=3.10"
     ],
+    python_requires=">=3.12",
     test_suite="",
     entry_points={
         "console_scripts": ['indra = indra.__main__:main']
@@ -29,10 +30,8 @@ setup(name='indras_net',
             'Intended Audience :: Developers',
 
             'Programming Language :: Python :: 3',
-            'Programming Language :: Python :: 3.2',
-            'Programming Language :: Python :: 3.3',
-            'Programming Language :: Python :: 3.4',
-            'Programming Language :: Python :: 3.5',
-            'Programming Language :: Python :: 3.6',
+            'Programming Language :: Python :: 3.12',
+            'Programming Language :: Python :: 3.13',
+            'Programming Language :: Python :: 3.14',
     ],
 )

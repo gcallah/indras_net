@@ -35,21 +35,21 @@ class RegisteryTestCase(TestCase):
         Register a model and fetch it back.
         """
         reg_model(self.model, self.exec_key)
-        self.assertEquals(self.model, get_model(self.exec_key))
+        self.assertEqual(self.model, get_model(self.exec_key))
 
     def test_get_agent(self):
         """
         See if we get an agent we have registered back.
         """
         reg_agent(TEST_AGENT_NM, self.test_agent, self.exec_key)
-        self.assertEquals(self.test_agent, get_agent(TEST_AGENT_NM,
+        self.assertEqual(self.test_agent, get_agent(TEST_AGENT_NM,
                                                      self.exec_key))
 
     def test_get_env(self):
         """
         See if we get an env we have registered back as the env.
         """
-        self.assertEquals(self.model.env, get_env(exec_key=self.exec_key))
+        self.assertEqual(self.model.env, get_env(exec_key=self.exec_key))
 
     def test_del_agent(self):
         """
@@ -57,7 +57,7 @@ class RegisteryTestCase(TestCase):
         """
         reg_agent(TEST_AGENT_NM, self.test_agent, self.exec_key)
         del_agent(TEST_AGENT_NM, self.exec_key)
-        self.assertEquals(None,
+        self.assertEqual(None,
                           get_agent(TEST_AGENT_NM, exec_key=self.exec_key))
 
     def test_registry_key_creation(self):
