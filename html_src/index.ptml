@@ -110,7 +110,7 @@
               traders swap goods and watches a medium of exchange emerge.
             </p>
             <p class="links">
-              <a href="https://github.com/gcallah/indras_net/blob/master/capital/origin_of_money/paper.md">Read the paper</a>
+              <a href="capital/origin_of_money/paper.html">Read the paper</a>
               <a href="capital/money.html">Code documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/capital/money.py">Source</a>
             </p>
