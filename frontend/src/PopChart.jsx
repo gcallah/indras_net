@@ -37,7 +37,7 @@ export default function PopChart({ env }) {
             <g key={name}>
               <path d={d} fill="none" stroke="rgba(13,18,48,.35)" strokeWidth="4.5" strokeLinejoin="round" />
               <path d={d} fill="none" stroke={c} strokeWidth="2.5" strokeLinejoin="round">
-                <title>{`${name}: ${v[v.length - 1]}`}</title>
+                <title>{`${name}: ${fmt(v[v.length - 1])}`}</title>
               </path>
             </g>
           );
@@ -47,12 +47,17 @@ export default function PopChart({ env }) {
         {series.map(([name, v], i) => (
           <li key={name}>
             <span className="swatch" style={{ background: colorFor(name, groups, i) }} />
-            {name} <span className="muted">{v[v.length - 1]}</span>
+            {name} <span className="muted">{fmt(v[v.length - 1])}</span>
           </li>
         ))}
       </ul>
     </>
   );
+}
+
+// Whole numbers as they are; others to at most two decimal places.
+function fmt(v) {
+  return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
 }
 
 function niceTicks(max) {

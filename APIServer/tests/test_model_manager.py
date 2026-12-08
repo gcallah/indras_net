@@ -18,7 +18,8 @@ os.environ.setdefault("user_type", "test")
 BASIC_ID = 0
 NO_SUCH_MODEL = 999
 # Every active model, so we can check that each one uses the props it is given:
-ACTIVE_IDS = [0, 3, 4, 5, 6, 7, 9, 10, 12, 13]
+ACTIVE_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+              18, 19, 20, 21, 22]
 # Props that make the basic model raise an exception while it is created:
 BAD_PROPS = {"grid_height": {"val": "abc"}, "grid_width": {"val": None}}
 
@@ -42,17 +43,44 @@ class ModelManagerTestCase(TestCase):
     def test_models_use_their_props(self):
         """
         The front end sends edited props: every model must build itself
-        from them, not from its defaults.
+        from them, not from its defaults. We change the grid height, or,
+        for models with no grid, their first numeric question.
         """
         for model_id in ACTIVE_IDS:
             with self.subTest(model_id=model_id):
                 # What GET /models/props/<id> sends the front end:
                 props = PropArgs.create_props(
                     str(model_id), prop_dict=get_props(model_id)).to_json()
-                if "grid_height" not in props:
-                    continue
-                props["grid_height"]["val"] = 7
+                name, val = changed_prop(props)
+                self.assertIsNotNone(name, "no numeric prop to change")
+                props[name]["val"] = val
                 model = modelManager.spawn_model(model_id=model_id,
                                                  payload=props)
-                self.assertEqual(model.env.height, 7)
+                if name == "grid_height":
+                    self.assertEqual(model.env.height, val)
+                else:
+                    self.assertEqual(model.get_prop(name), val)
                 modelManager.terminate_model(model.exec_key)
+
+
+def changed_prop(props):
+    """
+    Pick a prop to change and a new, in-range value for it.
+    """
+    names = ["grid_height"] if "grid_height" in props else [
+        nm for nm, p in props.items()
+        if p.get("question") and p.get("atype") in ("INT", "DBL")]
+    if not names:
+        return None, None
+    prop = props[names[0]]
+    low, high = prop.get("lowval"), prop.get("hival")
+    if prop["atype"] == "INT":
+        new = prop["val"] + 1
+        if high is not None and new > high:
+            new = prop["val"] - 1
+    else:
+        new = (low + high) / 2 if low is not None and high is not None \
+            else prop["val"] * 1.5
+        if new == prop["val"]:
+            new = (new + high) / 2
+    return names[0], new

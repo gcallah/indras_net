@@ -1,15 +1,21 @@
 """
-This is a model that inherits from model.py
-Model description:
-This model describes how paths emerge along
-commonly traveled routes. People tend to take
-routes that other travelers before them have
-taken, making them more popular and causing
-other travelers to follow those same routes.
+This model describes how paths emerge along commonly traveled routes.
+People tend to take routes that other travelers before them have taken,
+making those routes more popular and causing other travelers to follow
+them in turn.
+
+The grid is mostly grassland, dotted with a few houses. Each person walks
+from house to house. Each period, they step to a neighboring cell that
+brings them closer to the house they are headed for, preferring the more
+popular ones. Every step makes the land stepped on more popular.
+Grassland that gets popular enough is worn down to ground (a path);
+popularity fades over time, and ground that falls out of use grows back
+into grassland.
 """
 
 import random
 import lib.actions as acts
+import lib.agent as agt
 import lib.model as mdl
 
 Agent = acts.Agent
@@ -21,120 +27,132 @@ GROUND = "Ground"
 PERSON = "Person"
 HOUSE = "House"
 POPULARITY = "popularity"
-# The default value
-DEF_NUM_LAND = 20*20*0.8
+DEST = "destination"
+LAND = [GRASSLAND, GROUND]
+
+# The default values
+DEF_GRASS_DENSITY = 0.8
 DEF_NUM_PERSONS = 30
-THRESHOLD = 20
+DEF_NUM_HOUSES = 6
+THRESHOLD = 12
 DECAY_DEGREE = 2
-HOUSE_NUM = 0
-MAX_HOUSE_NUM = DEF_NUM_LAND * 0.1
+STEP_POPULARITY = 4
 
 
 def person_action(agent, **kwargs):
     '''
-    On setup, each person chooses a random grassland.
-    On each step, the person sees the popularity of the land on the way,
-    and more likely to choose the most popular way.
-    Then the move of the person will make the land more popular.
+    A person walks toward the house they are headed for. Of the neighboring
+    cells that bring them closer, they pick one with probability
+    weighted by its popularity, and make it more popular by stepping on it.
+    On reaching the house, they pick another house to head for.
     '''
-    # person will choose a road
-    # according to weighted probability based on road's popularity
-    print("person begin at " + str(agent.get_pos()))
-    # get the neighbors for the agent
-    neighbors = acts.get_neighbors(agent)
-    neighbors_popularity = dict()
-    for land in neighbors:
-        if "House" in land:
-            house = neighbors[land]
-            agent.set_pos(house.get_x(), house.get_y())
-            house[POPULARITY] = house[POPULARITY] + 1
-            return acts.DONT_MOVE
-        elif "Grassland" in land or "Ground" in land:
-            neighbors_popularity[land] = neighbors[land][POPULARITY]
-    if acts.DEBUG.debug:
-        print(neighbors_popularity)
-    if len(neighbors_popularity) == 0:
-        return acts.DONT_MOVE
-    next_land_name = weighted_random(neighbors_popularity)
-    # change the position to choose land
-    next_land = neighbors[next_land_name]
-    if acts.DEBUG.debug:
-        print("before:" + str(agent.get_pos()))
-    agent.set_pos(next_land.get_x(), next_land.get_y())
-    if acts.DEBUG.debug:
-        print("after:" + str(agent.get_pos()))
-    # change the popularity of this land after the person moved
-    next_land[POPULARITY] = next_land[POPULARITY] + 4
-    # dont move or it will change position again
+    dest = agent.get_attr(DEST)
+    if dest is None or tuple(agent.get_pos()) == tuple(dest):
+        dest = choose_dest(agent)
+    choices = next_steps(agent, dest)
+    if len(choices) > 0:
+        pos = weighted_random({pos: popularity(land)
+                               for pos, land in choices.items()})
+        agent.set_pos(*pos)
+        if choices[pos] is not None:
+            choices[pos][POPULARITY] += STEP_POPULARITY
+    # we have moved ourselves: don't let the env move us again!
     return acts.DONT_MOVE
+
+
+def popularity(land):
+    return 0 if land is None else land[POPULARITY]
+
+
+def choose_dest(agent):
+    """
+    Pick a house (other than the one we are on) to head for.
+    """
+    houses = acts.get_model().env.members[HOUSE]
+    here = tuple(agent.get_pos())
+    options = [tuple(houses[nm].get_pos()) for nm in houses
+               if tuple(houses[nm].get_pos()) != here]
+    agent[DEST] = random.choice(options) if options else None
+    return agent[DEST]
+
+
+def dist(pos1, pos2):
+    """
+    Number of steps between two cells, moving diagonally when we can.
+    """
+    return max(abs(pos1[0] - pos2[0]), abs(pos1[1] - pos2[1]))
+
+
+def cells_around(agent):
+    """
+    Return a dict mapping each of the (up to) 8 cells around `agent` to the
+    land there (None for a bare cell).
+    Houses are left out: we only walk into the house we are headed for.
+    """
+    env = acts.get_model().env
+    (x, y) = agent.get_pos()
+    cells = {}
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            pos = (x + dx, y + dy)
+            if (dx, dy) == (0, 0) or not (0 <= pos[0] < env.width
+                                          and 0 <= pos[1] < env.height):
+                continue
+            land = env.get_agent_at(*pos)
+            if land is None or land.group_name() != HOUSE:
+                cells[pos] = land
+    return cells
+
+
+def next_steps(agent, dest):
+    """
+    The cells we might step to: those that bring us closer to `dest`
+    (or `dest` itself); if there are none, or no `dest`, any cell around us.
+    """
+    if dest is not None and dist(agent.get_pos(), dest) == 1:
+        return {tuple(dest): acts.get_model().env.get_agent_at(*dest)}
+    cells = cells_around(agent)
+    if dest is not None:
+        here = dist(agent.get_pos(), dest)
+        closer = {pos: land for pos, land in cells.items()
+                  if dist(pos, dest) < here}
+        if len(closer) > 0:
+            return closer
+    return cells
 
 
 def weighted_random(pop_dict):
     '''
     Choose one key based on weighted probability
     '''
-    # weight initialization, otherwise it will always choose the last one
-    # when all the lands weight equals to zero
-    for land in pop_dict:
-        pop_dict[land] = pop_dict[land] + 1
-    result = random.choices(list(pop_dict.keys()),
-                            weights=pop_dict.values(),
-                            k=1)
-    return result[0]
+    # Add 1 to each weight, so cells no one has walked on can be chosen:
+    keys = list(pop_dict.keys())
+    weights = [pop_dict[key] + 1 for key in keys]
+    return random.choices(keys, weights=weights, k=1)[0]
 
 
 def land_action(agent, **kwargs):
     '''
-    If people move to a grassland enough times,
-    and make the grassland reach a certain popularity threshold,
-    it will turn ground to indicate the presence of an established route.
+    Popularity fades each period: quickly on grassland, slowly on ground.
+    Grassland that reaches the popularity threshold is worn to ground;
+    ground whose popularity falls below half of it grows back to grass.
     '''
     old_group = agent.group_name()
-    new_group = old_group
-    # A ground may become a house and attract more person
-    if HOUSE_NUM < MAX_HOUSE_NUM and old_group != HOUSE:
-        generate_house(agent)
+    if old_group not in LAND:
         return acts.DONT_MOVE
-    # the popularity will attenuat after each period
-    if agent[POPULARITY] > 10:
-        if old_group == GRASSLAND:
-            agent[POPULARITY] -= DECAY_DEGREE
-        if old_group == GROUND:
-            agent[POPULARITY] -= DECAY_DEGREE / 2
-    # change group when the popularity reach the threshold
-    if old_group == GRASSLAND:
-        if agent[POPULARITY] >= THRESHOLD:
-            # change the group to GROUND
-            new_group = GROUND
-    # ground land will change to grassland when popularity is reducing
-    elif old_group == GROUND:
-        if agent[POPULARITY] < (THRESHOLD / 2):
-            new_group = GRASSLAND
+    model = acts.get_model()
+    decay = model.decay_degree
+    if old_group == GROUND:
+        decay /= 2
+    agent[POPULARITY] = max(agent[POPULARITY] - decay, 0)
+    new_group = old_group
+    if old_group == GRASSLAND and agent[POPULARITY] >= model.threshold:
+        new_group = GROUND
+    elif old_group == GROUND and agent[POPULARITY] < model.threshold / 2:
+        new_group = GRASSLAND
     if old_group != new_group:
-        # change the group
         acts.add_switch(agent, old_group, new_group)
     return acts.DONT_MOVE
-
-
-def generate_house(agent):
-    '''
-    The grassland and ground has different chance of
-    changing to house group
-    '''
-    global HOUSE_NUM
-    old_group = agent.group_name()
-    # Grassland has 10% chance to become a house
-    if old_group == GRASSLAND:
-        # generate a random number
-        random_int = random.randint(0, 99)
-    # Groud has 20% chance to become a house
-    elif old_group == GROUND:
-        # generate a random number
-        random_int = random.randint(0, 49)
-    if random_int < 10:
-        acts.add_switch(agent, old_group, HOUSE)
-        HOUSE_NUM += 1
-    return
 
 
 def create_land(name, i, action=land_action, exec_key=None):
@@ -160,28 +178,24 @@ paths_grps = {
     GRASSLAND: {
         mdl.MBR_CREATOR: create_land,
         mdl.MBR_ACTION: land_action,
-        mdl.NUM_MBRS: DEF_NUM_LAND,
-        mdl.NUM_MBRS_PROP: "initial_num_grassland",
+        mdl.NUM_MBRS: int(20 * 20 * DEF_GRASS_DENSITY),
         mdl.COLOR: acts.GREEN,
     },
     GROUND: {
         mdl.MBR_ACTION: land_action,
         mdl.NUM_MBRS: 0,
-        mdl.NUM_MBRS_PROP: "initial_num_ground",
-        mdl.COLOR: acts.BLACK,
+        mdl.COLOR: acts.TAN,
     },
     HOUSE: {
         mdl.MBR_ACTION: land_action,
         mdl.NUM_MBRS: 0,
-        mdl.NUM_MBRS_PROP: "initial_num_house",
         mdl.COLOR: acts.RED,
     },
     PERSON: {
         mdl.MBR_CREATOR: create_person,
         mdl.MBR_ACTION: person_action,
         mdl.NUM_MBRS: DEF_NUM_PERSONS,
-        mdl.NUM_MBRS_PROP: "initial_num_person",
-        mdl.COLOR: acts.YELLOW,
+        mdl.COLOR: acts.BLACK,
     },
 }
 
@@ -192,23 +206,46 @@ class Paths(mdl.Model):
     """
     def handle_props(self, props):
         super().handle_props(props)
-        threshold = self.props.get("threshold", THRESHOLD)
-        decay_degree = self.props.get("decay_degree", DECAY_DEGREE)
-        self.grp_struct[GRASSLAND]["decay_degree"] = decay_degree
-        self.grp_struct[GRASSLAND]["threshold"] = threshold
-        height = self.props.get("grid_height")
-        width = self.props.get("grid_width")
-        grass_density = self.props.get("initial_grass_density")
-        grass_num = int(height * width * grass_density)
-        self.grp_struct[GRASSLAND]["num_mbrs"] = grass_num
+        self.threshold = self.get_prop("threshold", THRESHOLD)
+        self.decay_degree = self.get_prop("decay_degree", DECAY_DEGREE)
+        num_cells = self.height * self.width
+        grass_num = int(num_cells * self.get_prop("initial_grass_density",
+                                                  DEF_GRASS_DENSITY))
+        self.grp_struct[GRASSLAND][mdl.NUM_MBRS] = grass_num
+        # People start on empty cells: make sure they can find one.
+        self.grp_struct[PERSON][mdl.NUM_MBRS] = min(
+            self.get_prop("initial_num_person", DEF_NUM_PERSONS),
+            (num_cells - grass_num) // 2)
+
+    def create_env(self, env_action=None, random_placing=True):
+        """
+        Build some houses, and then let people walk over the land:
+        people are not entered in the env's locations, so they can
+        share a cell with the land they stand on.
+        """
+        super().create_env(env_action=env_action,
+                           random_placing=random_placing)
+        grass = self.env.members[GRASSLAND]
+        num_houses = min(self.get_prop("num_houses", DEF_NUM_HOUSES),
+                         len(grass))
+        for nm in random.sample(list(grass), num_houses):
+            agt.switch(nm, GRASSLAND, HOUSE)
+        for person in self.env.members[PERSON].members.values():
+            self.env.remove_location(person.get_pos())
+        self.create_pop_hist()
+        return self.env
 
 
-def create_model(serial_obj=None, props=None):
+def create_model(serial_obj=None, props=None, create_for_test=False,
+                 exec_key=None):
+    """
+    This is for the sake of the API server.
+    """
     if serial_obj is not None:
         return Paths(serial_obj=serial_obj)
     else:
         return Paths(MODEL_NAME, grp_struct=paths_grps, props=props,
-                     exec_key=None)
+                     create_for_test=create_for_test, exec_key=exec_key)
 
 
 def main():

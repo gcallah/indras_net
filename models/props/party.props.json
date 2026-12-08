@@ -1,28 +1,56 @@
 {
-    "initial_num_male_party": {
-        "val": 10,
-        "question": "What is the initial number of male coming to the party?",
+    "grid_height": {
+        "val": 20,
+        "question": "What is the grid height?",
         "atype": "INT",
         "hival": 100,
-        "lowval": 2
+        "lowval": 20
+    },
+    "grid_width": {
+        "val": 20,
+        "question": "What is the grid width?",
+        "atype": "INT",
+        "hival": 100,
+        "lowval": 20
+    },
+    "initial_num_male_party": {
+        "val": 10,
+        "question": "How many men are at the party at the start?",
+        "atype": "INT",
+        "hival": 20,
+        "lowval": 1
     },
     "initial_num_female_party": {
         "val": 10,
-        "question": "What is the initial number of female coming to the party?",
+        "question": "How many women are at the party at the start?",
+        "atype": "INT",
+        "hival": 20,
+        "lowval": 1
+    },
+    "num_male_home": {
+        "val": 30,
+        "question": "How many men are at home at the start?",
         "atype": "INT",
         "hival": 100,
-        "lowval": 2
+        "lowval": 0
+    },
+    "num_female_home": {
+        "val": 30,
+        "question": "How many women are at home at the start?",
+        "atype": "INT",
+        "hival": 100,
+        "lowval": 0
     },
     "initial_num_beer": {
         "val": 100,
-        "question": "How many bottles of beer are provided initially in the party?",
+        "question": "How many bottles of beer are at the party at the start?",
         "atype": "INT",
         "hival": 500,
-        "lowval": 50
+        "lowval": 10
     },
     "drink_beer_rate": {
         "val": 3,
-        "question": "How many bottles of beer does one person drink every hour ?",
+        "question": "How many bottles of beer does each guest drink every hour?",
         "atype": "INT",
         "hival": 10,
         "lowval": 1

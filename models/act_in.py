@@ -1,100 +1,141 @@
 """
-This model tries to demonstrate how patterns forms in a closed system
+An activation-inhibition model: how patterns like the spots and stripes
+on animal fur can form in a closed system.
+
+The grid is full of cells, each either active (colored) or inactive.
+Each period, every cell adds up the active cells near it
+(within `nearby_cells`), which push it to become active, and the active
+cells farther away (out to `farther_cells`), which push it to become
+inactive (the grid wraps around at its edges):
+    value = activation_strength * near + inhibition_strength * far + bias
+A cell with a positive value becomes active, one with a negative value
+inactive, and one with a value of exactly 0 stays as it is.
+All cells update at once.
 """
+import random
 
 import lib.actions as acts
+import lib.agent as agt
 import lib.model as mdl
 
 MODEL_NAME = "act_in"
-DEF_INACTIVE_MBRS = 2
-DEF_ACTIVE_MBRS = 2
-DEF_ACT_STRENGTH = 1
-DEF_IN_STRENGTH = -0.1
-DEF_NEARBY_CELLS = 5
-DEF_FARTHER_CELLS = 10
-DEF_BIAS = 0
 
-ACTIVE = "active"
-INACTIVE = "inactive"
+ACTIVE = "Active"
+INACTIVE = "Inactive"
+
+PCT_ACTIVE = "pct_active"
 NEARBY_CELLS = "nearby_cells"
 FARTHER_CELLS = "farther_cells"
 ACT_STRENGTH = "activation_strengh"
 IN_STRENGTH = "inhibition_strengh"
 BIAS = "bias"
-acts.DEBUG.debug = False
+
+DEF_PCT_ACTIVE = 50
+DEF_NEARBY_CELLS = 3
+DEF_FARTHER_CELLS = 6
+DEF_ACT_STRENGTH = 1
+DEF_IN_STRENGTH = -0.4
+DEF_BIAS = 0
 
 
-def get_near_and_far_grps(agent):
-    near_grp = acts.get_neighbors(agent,
-                                  size=act_in_grps[ACTIVE][NEARBY_CELLS])
-    far_and_near = acts.get_neighbors(agent,
-                                      size=act_in_grps[ACTIVE][FARTHER_CELLS])
-    far_grp = far_and_near - near_grp
-    return (near_grp, far_grp)
+def create_cell(name, i, action=None, **kwargs):
+    return acts.Agent(f"cell{i}", action=action, **kwargs)
 
 
-def group_power(grp, exec_key):
-    print(exec_key)
-    power = 0
-    for cell in grp:
-        cell = acts.get_agent(cell)
-        if cell.group_name() == ACTIVE:
-            power += 1
-        else:
-            power -= 1
-    return power
-
-
-def act_val(act_power, in_power):
-    return (act_power * act_in_grps[ACTIVE][ACT_STRENGTH]
-            + in_power * act_in_grps[INACTIVE][IN_STRENGTH] +
-            act_in_grps[INACTIVE][BIAS])
-
-
-def act_in_action(agent, **kwargs):
+def active_grid(env):
     """
-    We're going to use this agent action to test the new get_neighbors()
-    func in space.py.
+    Return a height x width list of lists: 1 where a cell is active.
     """
-    (near_grp, far_grp) = get_near_and_far_grps(agent)
-    if acts.DEBUG.debug:
-        print("Agent {} is located at {}".format(agent.name, agent.get_pos()))
-        for neighbor in near_grp:
-            print(f"{str(agent)} has near neighbor {str(neighbor)}")
-        for neighbor in far_grp:
-            print(f"{str(agent)} has far neighbor {str(neighbor)}")
-    exec_key = acts.get_model().exec_key
-    act_power = group_power(near_grp, exec_key)
-    in_power = group_power(far_grp, exec_key)
-    act_in_val = act_val(act_power, in_power)
-    if act_in_val > 0:
-        if agent.group_name() != ACTIVE:
-            agent.has_acted = True
-            acts.add_switch(agent, old_group=INACTIVE, new_group=ACTIVE)
-    elif act_in_val < 0:
-        if agent.group_name() != INACTIVE:
-            agent.has_acted = True
-            acts.add_switch(agent, old_group=ACTIVE, new_group=INACTIVE)
+    grid = [[0] * env.width for _ in range(env.height)]
+    active = env.members[ACTIVE]
+    for nm in active:
+        (x, y) = active[nm].get_pos()
+        grid[y][x] = 1
+    return grid
+
+
+def summed_area(grid, pad):
+    """
+    The grid wraps around (it is a torus), so first pad it on every side
+    with `pad` cells copied from the opposite edge.
+    Then sums[y][x] holds the number of active cells in
+    padded[0:y][0:x], so we can count the active cells in any square in
+    O(1).
+    """
+    height = len(grid)
+    width = len(grid[0])
+    sums = [[0] * (width + 2 * pad + 1) for _ in range(height + 2 * pad + 1)]
+    for y in range(height + 2 * pad):
+        row = grid[(y - pad) % height]
+        row_sum = 0
+        for x in range(width + 2 * pad):
+            row_sum += row[(x - pad) % width]
+            sums[y + 1][x + 1] = sums[y][x + 1] + row_sum
+    return sums
+
+
+def count_in_square(sums, x, y, radius, pad):
+    """
+    How many active cells are within `radius` (<= `pad`) of (x, y)?
+    """
+    (x1, y1) = (x + pad - radius, y + pad - radius)
+    (x2, y2) = (x + pad + radius + 1, y + pad + radius + 1)
+    return sums[y2][x2] - sums[y1][x2] - sums[y2][x1] + sums[y1][x1]
+
+
+def act_val(act_power, in_power, params=None):
+    """
+    Combine the activating and inhibiting influences on a cell.
+    """
+    if params is None:
+        params = {ACT_STRENGTH: DEF_ACT_STRENGTH,
+                  IN_STRENGTH: DEF_IN_STRENGTH,
+                  BIAS: DEF_BIAS}
+    return (act_power * params[ACT_STRENGTH]
+            + in_power * params[IN_STRENGTH]
+            + params[BIAS])
+
+
+def new_state(cell, sums, params):
+    """
+    Work out which group a cell should be in next period.
+    """
+    (x, y) = cell.get_pos()
+    pad = params[FARTHER_CELLS]
+    near = count_in_square(sums, x, y, params[NEARBY_CELLS], pad)
+    far = count_in_square(sums, x, y, pad, pad) - near
+    val = act_val(near, far, params)
+    if val > 0:
+        return ACTIVE
+    elif val < 0:
+        return INACTIVE
+    return cell.group_name()
+
+
+def act_in_action(env, **kwargs):
+    """
+    Update every cell at once from a snapshot of the grid.
+    """
+    params = acts.get_model().params
+    sums = summed_area(active_grid(env), params[FARTHER_CELLS])
+    for grp_nm in (ACTIVE, INACTIVE):
+        grp = env.members[grp_nm]
+        for nm in grp:
+            new_grp = new_state(grp[nm], sums, params)
+            if new_grp != grp_nm:
+                acts.add_switch(grp[nm], old_group=grp_nm, new_group=new_grp)
     return acts.DONT_MOVE
 
 
 act_in_grps = {
-    ACTIVE: {
-        mdl.MBR_ACTION: act_in_action,
-        mdl.NUM_MBRS: DEF_ACTIVE_MBRS,
-        mdl.NUM_MBRS_PROP: "num_active",
-        mdl.COLOR: acts.BLUE,
-        NEARBY_CELLS: DEF_NEARBY_CELLS,
-        FARTHER_CELLS: DEF_FARTHER_CELLS,
-        ACT_STRENGTH: DEF_ACT_STRENGTH
-    },
     INACTIVE: {
-        mdl.MBR_ACTION: act_in_action,
-        mdl.NUM_MBRS: DEF_INACTIVE_MBRS,
-        mdl.NUM_MBRS_PROP: "num_inactive",
-        mdl.COLOR: acts.RED,
-        IN_STRENGTH: DEF_IN_STRENGTH,
-        BIAS: DEF_BIAS,
+        mdl.MBR_CREATOR: create_cell,
+        mdl.NUM_MBRS: 0,
+        mdl.COLOR: acts.TAN,
+    },
+    ACTIVE: {
+        mdl.NUM_MBRS: 0,
+        mdl.COLOR: acts.BLACK,
     },
 }
 
@@ -105,16 +146,34 @@ class ActIn(mdl.Model):
     """
     def handle_props(self, props):
         super().handle_props(props)
-        self.get_prop(FARTHER_CELLS, DEF_FARTHER_CELLS)
-        act_in_grps[ACTIVE][NEARBY_CELLS] = self.get_prop(NEARBY_CELLS,
-                                                          DEF_NEARBY_CELLS)
-        act_in_grps[ACTIVE][FARTHER_CELLS] = self.get_prop(FARTHER_CELLS,
-                                                           DEF_FARTHER_CELLS)
-        act_in_grps[INACTIVE][IN_STRENGTH] = self.get_prop(IN_STRENGTH,
-                                                           DEF_IN_STRENGTH)
-        act_in_grps[INACTIVE][ACT_STRENGTH] = self.get_prop(ACT_STRENGTH,
-                                                            DEF_ACT_STRENGTH)
-        act_in_grps[INACTIVE][BIAS] = self.get_prop(BIAS, DEF_BIAS)
+        # neighborhoods can't be wider than the grid, and the outer one
+        # must be bigger than the inner one:
+        max_hood = max((min(self.height, self.width) - 1) // 2, 2)
+        far = min(self.get_prop(FARTHER_CELLS, DEF_FARTHER_CELLS), max_hood)
+        far = max(far, 2)
+        near = min(self.get_prop(NEARBY_CELLS, DEF_NEARBY_CELLS), far - 1)
+        self.params = {
+            NEARBY_CELLS: near,
+            FARTHER_CELLS: far,
+            ACT_STRENGTH: self.get_prop(ACT_STRENGTH, DEF_ACT_STRENGTH),
+            IN_STRENGTH: self.get_prop(IN_STRENGTH, DEF_IN_STRENGTH),
+            BIAS: self.get_prop(BIAS, DEF_BIAS),
+        }
+        # every cell starts out inactive; we activate some of them below:
+        self.grp_struct[INACTIVE][mdl.NUM_MBRS] = self.height * self.width
+
+    def create_env(self, env_action=None, random_placing=True):
+        """
+        Fill the grid, randomly activate some cells,
+        and then start the population history.
+        """
+        super().create_env(env_action=act_in_action, random_placing=False)
+        pct_active = self.get_prop(PCT_ACTIVE, DEF_PCT_ACTIVE)
+        for nm in list(self.env.members[INACTIVE]):
+            if random.random() * 100 < pct_active:
+                agt.switch(nm, INACTIVE, ACTIVE)
+        self.create_pop_hist()
+        return self.env
 
 
 def create_model(serial_obj=None, props=None, create_for_test=False,
@@ -128,8 +187,8 @@ def create_model(serial_obj=None, props=None, create_for_test=False,
         return ActIn(MODEL_NAME,
                      grp_struct=act_in_grps,
                      props=props,
-                     random_placing=False,
-                     create_for_test=create_for_test)
+                     create_for_test=create_for_test,
+                     exec_key=exec_key)
 
 
 def main():

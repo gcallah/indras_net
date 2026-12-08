@@ -1,19 +1,19 @@
 {
   "grid_width": {
-    "val": 60,
-    "question": "What is the grid width?",
+    "val": 61,
+    "question": "How many cells wide should the grid be? (It will be half as tall: one row per generation.)",
     "atype": "INT",
-    "hival": 400,
-    "lowval": 20
+    "hival": 200,
+    "lowval": 5
   },
   "rule_number": {
-     "val": 30,
-     "question": "What rule would you like to apply?",
-     "atype": "INT",
-     "hival": 256,
-     "lowval": 1
-  }, 
-  "use_line":{
+    "val": 30,
+    "question": "Which rule (0 - 255) would you like to apply?",
+    "atype": "INT",
+    "hival": 255,
+    "lowval": 0
+  },
+  "use_line": {
     "val": 0,
     "atype": "BOOL"
   }

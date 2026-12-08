@@ -1,11 +1,13 @@
 """
-This is a minimal model that inherits from model.py
-and just sets up a couple of agents in two groups that
-do nothing except move around randomly.
+The game of minesweeper, played at a terminal: each period the player
+chooses a cell to open.
+Only a terminal user can play: for any other user (API, test, batch)
+a period passes without a move.
 """
 import math
 import lib.actions as acts
 import lib.model as mdl
+from lib.user import TERMINAL
 
 DEF_DIM = 2
 MODEL_NAME = "minesweeper"
@@ -29,6 +31,8 @@ def game_action(env, **kwargs):
     """
     if acts.get_periods() == 0:
         place_bombs(env)
+    elif acts.get_model().user_type != TERMINAL:
+        return acts.DONT_MOVE
     else:
         x = None
         y = None
@@ -67,13 +71,11 @@ def place_bombs(env):
     Then we will flip those agents to bomb cells.
     """
     if acts.get_periods() == 0:
-        safe_grp = acts.get_group(env, SAFE_GRP)
+        safe_grp = acts.get_group(SAFE_GRP)
         num_bombs = minesweep_grps[BOMB_GRP][INIT_BOMBS]
         switch_to_bomb = safe_grp.rand_subset(num_bombs)
         for agt_nm in switch_to_bomb:
-            print(f"{agt_nm=}")
-            acts.switch(agt_nm,
-                        SAFE_GRP, BOMB_GRP, env.exec_key)
+            acts.switch(agt_nm, SAFE_GRP, BOMB_GRP)
 
 
 def bomb_action(agent, **kwargs):
@@ -115,7 +117,7 @@ minesweep_grps = {
     },
     EXPOSED_SAFE_GRP: {
         mdl.NUM_MBRS:  0,
-        mdl.COLOR: acts.GREEN
+        mdl.COLOR: acts.TAN
     },
 
 }

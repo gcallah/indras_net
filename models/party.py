@@ -1,17 +1,25 @@
 """
-This is a model that inherits from model.py
-Model description:
-This model describes the flow pof population depends on the
-number of male, female and beer
+A party that lives or dies by its beer.
+
+Some men and women start out at the party, and the rest at home.
+Each period, everyone at the party drinks some beer. While there is
+enough beer to go round, a guest may call a friend of the same sex who is
+at home nearby, and that friend comes along bringing more beer.
+When the beer runs low, guests start to leave.
 """
-import lib.actions as acts
-import lib.model as mdl
 import random
 
-# Global Variables
+import lib.actions as acts
+import lib.model as mdl
+
 DEF_NUM_MBRS = 15
 DEF_NUM_BEER = 50
 DEF_DRINK_BEER_RATE = 2
+CALL_PROB = 0.5
+MIN_BEER_BROUGHT = 5
+MAX_BEER_BROUGHT = 10
+# guests start leaving when the beer left falls below this many rounds:
+LOW_BEER_ROUNDS = 0.5
 
 # Names
 MODEL_NAME = "party"
@@ -19,198 +27,118 @@ MALE_AT_PARTY = "male at party"
 FEMALE_AT_PARTY = "female at party"
 MALE_AT_HOME = "male at home"
 FEMALE_AT_HOME = "female at home"
-NUM_OF_BEER = "num of beer"
-DRINK_BEER_RATE = "drink beer rate"
-MALE = "male"
-FEMALE = "female"
-PLACE = "place"
-HOME = "home"
-PARTY = "party"
+CALLED_IN = "called in period"
+
+AT_PARTY = [MALE_AT_PARTY, FEMALE_AT_PARTY]
+
 opp_group = {
     MALE_AT_PARTY: MALE_AT_HOME,
     MALE_AT_HOME: MALE_AT_PARTY,
     FEMALE_AT_PARTY: FEMALE_AT_HOME,
     FEMALE_AT_HOME: FEMALE_AT_PARTY,
 }
-party_opp_group = {
-    MALE_AT_PARTY: FEMALE_AT_PARTY,
-    FEMALE_AT_PARTY: MALE_AT_PARTY,
-}
+
+
+def num_at_party():
+    return sum(len(acts.get_group(grp_nm)) for grp_nm in AT_PARTY)
 
 
 def call_friend(agent):
     """
-    move one agent in xxx_at_home to xxx_at_party
-    male at party will call male at home
-    female at party will call female at home
-    If the input agent is at home, then there is nothing happen
+    A guest may call a friend of the same sex who is at home nearby.
+    The friend comes to the party (next period) and brings beer.
+    Return the friend called, or None.
     """
-    groupName = agent.group_name()
-    if groupName == MALE_AT_HOME or groupName == FEMALE_AT_HOME:
-        return acts.DONT_MOVE
-    motive = random.random()
-    if agent.group_name() == MALE_AT_PARTY:
-        if acts.exists_neighbor(agent,
-                                lambda neighbor:
-                                neighbor.group_name() == MALE_AT_HOME):
-            if motive >= 0.5:
-                n = acts.get_neighbor(agent,
-                                      lambda neighbor:
-                                      neighbor.group_name() == MALE_AT_HOME)
-                acts.add_switch(n,
-                                old_group=MALE_AT_HOME,
-                                new_group=MALE_AT_PARTY)
-                bring_beer(agent, motive)
-    if agent.group_name() == FEMALE_AT_PARTY:
-        if acts.exists_neighbor(agent,
-                                lambda neighbor:
-                                neighbor.group_name() == FEMALE_AT_HOME):
-            if motive >= 0.5:
-                n = acts.get_neighbor(agent,
-                                      lambda neighbor:
-                                      neighbor.group_name() == FEMALE_AT_HOME)
-                acts.add_switch(n,
-                                old_group=FEMALE_AT_HOME,
-                                new_group=FEMALE_AT_PARTY)
-                bring_beer(agent, motive)
-    return acts.MOVE
+    if random.random() >= CALL_PROB:
+        return None
+    home_grp = opp_group[agent.group_name()]
+    period = acts.get_model().period
+    friend = find_nbr(agent, lambda nbr: (nbr.group_name() == home_grp
+                                          and nbr.get_attr(CALLED_IN)
+                                          != period))
+    if friend is not None:
+        friend[CALLED_IN] = period  # so no one else calls them this period
+        acts.add_switch(friend, old_group=home_grp,
+                        new_group=opp_group[home_grp])
+        bring_beer(acts.get_model())
+    return friend
+
+
+def find_nbr(agent, pred):
+    """
+    Return a neighbor (one of the 8 cells around `agent`) satisfying `pred`,
+    or None.
+    """
+    env = acts.get_model().env
+    (x, y) = agent.get_pos()
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            nbr = env.get_agent_at(x + dx, y + dy)
+            if nbr is not None and nbr is not agent and pred(nbr):
+                return nbr
+    return None
+
+
+def bring_beer(party):
+    """
+    A new arrival brings some rounds of beer.
+    """
+    party.beer += (random.randint(MIN_BEER_BROUGHT, MAX_BEER_BROUGHT)
+                   * party.drink_rate)
 
 
 def leave_party(agent):
-    """
-    change agent's group to xxx_at_party to xxx_at_home
-    If there is not beer to drink, leave the party
-    """
-    if acts.DEBUG.debug:
-        if agent.group_name() == MALE_AT_PARTY:
-            acts.add_switch(agent, MALE_AT_PARTY, MALE_AT_HOME)
-        elif agent.group_name() == FEMALE_AT_PARTY:
-            acts.add_switch(agent, FEMALE_AT_PARTY, FEMALE_AT_HOME)
-        else:
-            return acts.MOVE
-    return acts.DONT_MOVE
+    acts.add_switch(agent, agent.group_name(), opp_group[agent.group_name()])
 
 
-def join_party(agent):
+def drink_beer(agent):
     """
-    Make agent join the party if his/her status is at home
-    Change agent's group to xxx_at_home to xxx_at_party
-    If the current agent is at party, then nothing happen
+    If there is enough beer, drink some and maybe call a friend;
+    otherwise go home.
     """
-    if acts.DEBUG.debug:
-        if agent.group_name() == MALE_AT_HOME:
-            acts.add_switch(agent, MALE_AT_HOME, MALE_AT_PARTY)
-        elif agent.group_name() == FEMALE_AT_HOME:
-            acts.add_switch(agent, FEMALE_AT_HOME, FEMALE_AT_PARTY)
-        else:
-            return acts.DONT_MOVE
-    return acts.MOVE
+    party = acts.get_model()
+    low_beer = num_at_party() * party.drink_rate * LOW_BEER_ROUNDS
+    if party.beer < party.drink_rate or party.beer < low_beer:
+        leave_party(agent)
+    else:
+        party.beer -= party.drink_rate
+        call_friend(agent)
 
 
-def bring_beer(agent, motive):
+def party_goer_action(agent, **kwargs):
     """
-    When agen switch from HOME to Party, each number bring
-    rand number of beers
+    People at home wait for a call; people at the party drink
+    and mingle (move around).
     """
-    if (motive >= 0.5):
-        groupName = agent.group_name()
-        drinkBeerRate = party_grps[groupName][DRINK_BEER_RATE]
-        numOfNewBeer = (random.randint(5, 10)) * drinkBeerRate
-        currentBeerNum = party_grps[groupName][NUM_OF_BEER]
-        newNumOfBeer = currentBeerNum + numOfNewBeer
-        party_grps[groupName][NUM_OF_BEER] = newNumOfBeer
-        party_grps[party_opp_group[groupName]][NUM_OF_BEER] = newNumOfBeer
+    if agent.group_name() in AT_PARTY:
+        drink_beer(agent)
         return acts.MOVE
-    else:
-        return acts.DONT_MOVE
-
-
-def drink_beer(agent, **kwargs):
-    """
-    Update the number of beer, and make sure every group at the party
-    share the same number of beer.
-    """
-    if agent.get_attr(PLACE) is None:
-        agent.set_attr(PLACE, PARTY)
-    currentGrpNm = agent.group_name()
-    currentGrp = acts.get_group(currentGrpNm)
-    numOfBeer = party_grps[currentGrpNm][NUM_OF_BEER]
-    if numOfBeer == 0:
-        return acts.DONT_MOVE
-    else:
-        beerComsuption = party_grps[currentGrpNm][DRINK_BEER_RATE]
-        curNumMbr = currentGrp.__len__()
-        threshold = curNumMbr * beerComsuption * 0.5
-        if numOfBeer < beerComsuption:
-            party_grps[currentGrpNm][NUM_OF_BEER] = 0
-            party_grps[party_opp_group[currentGrpNm]][NUM_OF_BEER] = 0
-            leave_party(agent)
-            return acts.MOVE
-        elif numOfBeer < threshold:
-            leave_party(agent)
-            return acts.MOVE
-        else:
-            newNumOfBeer = numOfBeer - beerComsuption
-            party_grps[currentGrpNm][NUM_OF_BEER] = newNumOfBeer
-            oppGrpNm = party_opp_group[currentGrpNm]
-            party_grps[oppGrpNm][NUM_OF_BEER] = newNumOfBeer
-            call_friend(agent)
-            return acts.DONT_MOVE
-
-
-def home_action(agent, **kwargs):
-    """
-    Place agent at home
-    """
-    if acts.DEBUG.debug:
-        if agent.get_attr(PLACE) is None:
-            agent.set_attr(PLACE, HOME)
     return acts.DONT_MOVE
-
-
-def create_male(name, i, props=None, action=None, exec_key=None):
-    """
-    Create an male agent at the party
-    """
-    return acts.agt.Agent(name+str(i),
-                          action=action,
-                          exec_key=exec_key)
-
-
-def create_female(name, i, props=None, action=None, exec_key=None):
-    """
-    Create an female agent at the party
-    """
-    return acts.agt.Agent(name+str(i),
-                          action=action,
-                          exec_key=exec_key)
 
 
 party_grps = {
     MALE_AT_PARTY: {
-        mdl.MBR_CREATOR: create_male,
-        mdl.MBR_ACTION: drink_beer,
+        mdl.MBR_ACTION: party_goer_action,
         mdl.NUM_MBRS: DEF_NUM_MBRS,
         mdl.NUM_MBRS_PROP: "initial_num_male_party",
         mdl.COLOR: acts.BLUE,
     },
     MALE_AT_HOME: {
-        mdl.MBR_CREATOR: create_male,
-        mdl.MBR_ACTION: home_action,
+        mdl.MBR_ACTION: party_goer_action,
         mdl.NUM_MBRS: DEF_NUM_MBRS,
+        mdl.NUM_MBRS_PROP: "num_male_home",
         mdl.COLOR: acts.NAVY,
     },
     FEMALE_AT_PARTY: {
-        mdl.MBR_CREATOR: create_female,
-        mdl.MBR_ACTION: drink_beer,
+        mdl.MBR_ACTION: party_goer_action,
         mdl.NUM_MBRS: DEF_NUM_MBRS,
         mdl.NUM_MBRS_PROP: "initial_num_female_party",
         mdl.COLOR: acts.RED,
     },
     FEMALE_AT_HOME: {
-        mdl.MBR_CREATOR: create_female,
-        mdl.MBR_ACTION: home_action,
+        mdl.MBR_ACTION: party_goer_action,
         mdl.NUM_MBRS: DEF_NUM_MBRS,
+        mdl.NUM_MBRS_PROP: "num_female_home",
         mdl.COLOR: acts.MAGENTA,
     },
 }
@@ -218,24 +146,25 @@ party_grps = {
 
 class Party(mdl.Model):
     """
-        The party model
+    The party model: the beer supply is kept on the model.
     """
     def handle_props(self, props):
         super().handle_props(props)
-        num_of_beer = self.get_prop("initial_num_beer", DEF_NUM_BEER)
-        drink_beer_rate = self.get_prop("drink_beer_rate", DEF_DRINK_BEER_RATE)
-        self.grp_struct[MALE_AT_PARTY][NUM_OF_BEER] = num_of_beer
-        self.grp_struct[FEMALE_AT_PARTY][NUM_OF_BEER] = num_of_beer
-        self.grp_struct[MALE_AT_PARTY][DRINK_BEER_RATE] = drink_beer_rate
-        self.grp_struct[FEMALE_AT_PARTY][DRINK_BEER_RATE] = drink_beer_rate
+        self.beer = self.get_prop("initial_num_beer", DEF_NUM_BEER)
+        self.drink_rate = self.get_prop("drink_beer_rate",
+                                        DEF_DRINK_BEER_RATE)
 
 
-def create_model(serial_obj=None, props=None):
+def create_model(serial_obj=None, props=None, create_for_test=False,
+                 exec_key=None):
+    """
+    This is for the sake of the API server.
+    """
     if serial_obj is not None:
         return Party(serial_obj=serial_obj)
     else:
         return Party(MODEL_NAME, grp_struct=party_grps, props=props,
-                     exec_key=None)
+                     create_for_test=create_for_test, exec_key=exec_key)
 
 
 def main():

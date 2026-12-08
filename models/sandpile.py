@@ -1,7 +1,10 @@
 """
-This is a minimal model that inherits from model.py
-and just sets up a couple of agents in two groups that
-do nothing except move around randomly.
+The Bak-Tang-Wiesenfeld sandpile.
+Every period a grain of sand is dropped on the center of the grid.
+A cell holding four or more grains topples, passing one grain to each
+of its four neighbors, which may topple in turn: an avalanche.
+Grains that fall off the edge of the grid are lost.
+Each cell is in the group for the number of grains it holds (0 to 3).
 """
 
 import lib.actions as acts
@@ -12,16 +15,10 @@ Agent = acts.Agent
 MODEL_NAME = "sandpile"
 NUM_GRAINS = "# grains"
 
-DEF_RED_MBRS = 2
-DEF_BLUE_MBRS = 2
-num_blue = 0
-TEST_EXEC_KEY = 0
-
 GRP0 = "0 group"
 GRP1 = "1 group"
 GRP2 = "2 group"
 GRP3 = "3 group"
-GRP4 = "4 group"
 
 MAX_GRAINS = 4
 
@@ -31,54 +28,60 @@ GRP_MAP = {
     1: GRP1,
     2: GRP2,
     3: GRP3,
-    4: GRP4,
 }
 
 
 def drop_sand(env, **kwargs):
     """
-    Just to see if this works!
+    Drop a grain of sand on the center cell and let it topple.
     """
-    center_loc = env.get_center()
-    center_agent = env.get_agent_at(center_loc[acts.X], center_loc[acts.Y])
-    print(f"Going to drop grain on: {center_agent} at {center_loc}")
-    add_grain(center_agent)
+    (x, y) = env.get_center()
+    add_grain(env, env.get_agent_at(x, y))
+    return acts.DONT_MOVE
 
 
-def add_grain(agent):
+def add_grain(env, agent):
+    """
+    Add a grain to `agent`, run the avalanche it causes,
+    and then queue a group switch for every cell whose grain count
+    has changed group.
+    """
     agent[NUM_GRAINS] += 1
-    if check_topple(agent):
-        topple(agent)
-    old_grp = agent.group_name()
-    new_group_number = 1 + int(old_grp[0])
-    if new_group_number == 4:
-        new_group_number = 0
-    new_grp = GRP_MAP[new_group_number]
-    acts.add_switch(agent, old_group=old_grp, new_group=new_grp)
+    touched = {agent.name: agent}
+    unstable = [agent]
+    while unstable:
+        cell = unstable.pop()
+        if cell[NUM_GRAINS] >= MAX_GRAINS:
+            topple(env, cell, touched, unstable)
+    for cell in touched.values():
+        new_grp = GRP_MAP[cell[NUM_GRAINS]]
+        if new_grp != cell.group_name():
+            acts.add_switch(cell, old_group=cell.group_name(),
+                            new_group=new_grp)
 
 
-def topple(agent):
-    agent[NUM_GRAINS] = 0
-    print("Calling add_grain() on neighbors.")
-    # get von neumann hood and add grain to those neighbors.
-    agent.neighbors = acts.get_neighbors(agent, region_type=acts.spc.VON_N)
-    print(agent.neighbors)
-    for neighbor in agent.neighbors:
-        print("the loop is reading")
-        add_grain(agent.neighbors[neighbor])
-
-
-def check_topple(agent):
+def topple(env, cell, touched, unstable):
     """
-    We're going to use this agent action to test the new get_neighbors()
-    func in space.py.
+    Pass four grains from `cell` to its von Neumann neighbors.
+    Grains passed off the edge of the grid are lost.
     """
-    if agent[NUM_GRAINS] >= MAX_GRAINS:
-        print(f"I am toppling! {agent[NUM_GRAINS]}")
-        return True
-    else:
-        print(f"I am not toppling! {agent[NUM_GRAINS]}")
-        return False
+    cell[NUM_GRAINS] -= MAX_GRAINS
+    if cell[NUM_GRAINS] >= MAX_GRAINS:
+        unstable.append(cell)
+    for nbr in von_neumann_nbrs(env, cell):
+        nbr[NUM_GRAINS] += 1
+        touched[nbr.name] = nbr
+        if nbr[NUM_GRAINS] == MAX_GRAINS:
+            unstable.append(nbr)
+
+
+def von_neumann_nbrs(env, cell):
+    (x, y) = cell.get_pos()
+    nbrs = []
+    for (nx, ny) in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+        if 0 <= nx < env.width and 0 <= ny < env.height:
+            nbrs.append(env.get_agent_at(nx, ny))
+    return nbrs
 
 
 def create_cell(name, i, props=None, action=None, exec_key=0):
@@ -98,19 +101,14 @@ sand_grps = {
     GRP1: {
         mdl.MBR_ACTION: None,
         mdl.NUM_MBRS: 0,
-        mdl.COLOR: acts.YELLOW,
+        mdl.COLOR: acts.GREEN,
     },
     GRP2: {
         mdl.MBR_ACTION: None,
         mdl.NUM_MBRS: 0,
-        mdl.COLOR: acts.BLACK,
+        mdl.COLOR: acts.YELLOW,
     },
     GRP3: {
-        mdl.MBR_ACTION: None,
-        mdl.NUM_MBRS: 0,
-        mdl.COLOR: acts.GREEN,
-    },
-    GRP4: {
         mdl.MBR_ACTION: None,
         mdl.NUM_MBRS: 0,
         mdl.COLOR: acts.RED,
@@ -120,8 +118,7 @@ sand_grps = {
 
 class Sandpile(mdl.Model):
     """
-    The Sandpile class.
-    It turns out that so far, we don't really need to subclass anything!
+    The Sandpile class: the grid is full of cells, all starting empty.
     """
     def handle_props(self, props):
         super().handle_props(props)

@@ -175,7 +175,7 @@ export default function ModelRunner({ client, model }) {
                 </figure>
               )}
               <figure className="panel">
-                <figcaption>How many in each group, period by period</figcaption>
+                <figcaption>Period by period</figcaption>
                 <PopChart env={state.env} />
               </figure>
               {msgs && (

@@ -1,42 +1,49 @@
 {
     "grid_height": {
-        "val": 20,
+        "val": 30,
         "question": "What is the grid height?",
         "atype": "INT",
         "hival": 100,
-        "lowval": 2
+        "lowval": 10
     },
     "grid_width": {
-        "val": 20,
+        "val": 30,
         "question": "What is the grid width?",
         "atype": "INT",
         "hival": 100,
-        "lowval": 2
+        "lowval": 10
     },
     "initial_grass_density": {
-        "val": 0.8,
-        "question": "How dense are the grass in the model?",
+        "val": 0.9,
+        "question": "What fraction of the grid is grassland?",
         "atype": "DBL",
-        "hival": 0.9,
-        "lowval": 0.75
+        "hival": 0.95,
+        "lowval": 0.5
+    },
+    "num_houses": {
+        "val": 6,
+        "question": "How many houses are there?",
+        "atype": "INT",
+        "hival": 50,
+        "lowval": 0
     },
     "initial_num_person": {
         "val": 30,
-        "question": "How many persons are there?",
+        "question": "How many people are there? (At most half the cells not covered by grass.)",
         "atype": "INT",
-        "hival": 200,
-        "lowval": 10
+        "hival": 50,
+        "lowval": 1
     },
     "threshold": {
-        "val": 20,
-        "question": "What is Threshold?",
+        "val": 12,
+        "question": "How popular must grassland get to be worn into a path?",
         "atype": "INT",
         "hival": 40,
-        "lowval": 10
+        "lowval": 4
     },
     "decay_degree": {
-        "val": 4,
-        "question": "What is decay degree of land?",
+        "val": 2,
+        "question": "How much popularity does grassland lose each period (paths lose half as much)?",
         "atype": "INT",
         "hival": 8,
         "lowval": 0
