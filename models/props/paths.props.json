@@ -1,0 +1,44 @@
+{
+    "grid_height": {
+        "val": 20,
+        "question": "What is the grid height?",
+        "atype": "INT",
+        "hival": 100,
+        "lowval": 2
+    },
+    "grid_width": {
+        "val": 20,
+        "question": "What is the grid width?",
+        "atype": "INT",
+        "hival": 100,
+        "lowval": 2
+    },
+    "initial_grass_density": {
+        "val": 0.8,
+        "question": "How dense are the grass in the model?",
+        "atype": "DBL",
+        "hival": 0.9,
+        "lowval": 0.75
+    },
+    "initial_num_person": {
+        "val": 30,
+        "question": "How many persons are there?",
+        "atype": "INT",
+        "hival": 200,
+        "lowval": 10
+    },
+    "threshold": {
+        "val": 20,
+        "question": "What is Threshold?",
+        "atype": "INT",
+        "hival": 40,
+        "lowval": 10
+    },
+    "decay_degree": {
+        "val": 4,
+        "question": "What is decay degree of land?",
+        "atype": "INT",
+        "hival": 8,
+        "lowval": 0
+    }
+}

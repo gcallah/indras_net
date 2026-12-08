@@ -4,46 +4,52 @@ and just sets up a couple of agents in two groups that
 do nothing except move around randomly.
 """
 
-from lib.agent import MOVE
-from lib.display_methods import RED, BLUE
-from lib.model import Model, NUM_MBRS, MBR_ACTION, NUM_MBRS_PROP, COLOR
-from lib.utils import Debug
+import lib.actions as acts
+import lib.model as mdl
 
-DEBUG = Debug()
 
 MODEL_NAME = "basic"
 DEF_RED_MBRS = 2
 DEF_BLUE_MBRS = 2
-num_blue = 0
+
+
+def env_action(agent, **kwargs):
+    """
+    Just to see if this works!
+    """
+    print("The environment does NOT look perilous: you can relax.")
 
 
 def basic_action(agent, **kwargs):
     """
-    A simple default agent action.
+    We're going to use this agent action to test the new get_neighbors()
+    func in space.py.
     """
-    if DEBUG.debug:
+    if acts.DEBUG.debug:
         print("Agent {} is located at {}".format(agent.name,
                                                  agent.get_pos()))
-    return MOVE
+    for neighbor in acts.get_neighbors(agent):
+        print(f"{str(agent)} has neighbor {str(neighbor)}")
+    return acts.MOVE
 
 
 basic_grps = {
     "blue_grp": {
-        MBR_ACTION: basic_action,
-        NUM_MBRS: DEF_BLUE_MBRS,
-        NUM_MBRS_PROP: "num_blue",
-        COLOR: BLUE
+        mdl.MBR_ACTION: basic_action,
+        mdl.NUM_MBRS: DEF_BLUE_MBRS,
+        mdl.NUM_MBRS_PROP: "num_blue",
+        mdl.COLOR: acts.BLUE
     },
     "red_grp": {
-        MBR_ACTION: basic_action,
-        NUM_MBRS: DEF_RED_MBRS,
-        NUM_MBRS_PROP: "num_red",
-        COLOR: RED
+        mdl.MBR_ACTION: basic_action,
+        mdl.NUM_MBRS: DEF_RED_MBRS,
+        mdl.NUM_MBRS_PROP: "num_red",
+        mdl.COLOR: acts.RED
     },
 }
 
 
-class Basic(Model):
+class Basic(mdl.Model):
     """
     This class should just create a basic model that runs, has
     some agents that move around, and allows us to test if
@@ -52,33 +58,20 @@ class Basic(Model):
     """
 
 
-def create_model_for_test(props=None):
+def create_model(serial_obj=None, props=None, create_for_test=False):
     """
-    This set's up the Basic model at exec_key 0 for testing.
-    This method is to be called from registry only. Props may be
-    overridden here for testing but the conventional api would be the correct
-    way to do that.
-    :param props: None
-    :return: Basic
+    This is for the sake of the API server.
     """
-    return Basic(MODEL_NAME, grp_struct=basic_grps, props=props,
-                 create_for_test=True)
-
-
-def create_model(serial_obj=None, props=None):
-    """
-    This is for the sake of the API server:
-    """
-    if serial_obj is not None:
-        return Basic(serial_obj=serial_obj)
-    else:
-        return Basic(MODEL_NAME, grp_struct=basic_grps, props=props)
+    return Basic(MODEL_NAME,
+                 grp_struct=basic_grps,
+                 props=props,
+                 env_action=env_action,
+                 create_for_test=create_for_test)
 
 
 def main():
     model = create_model()
     model.run()
-
     return 0
 
 

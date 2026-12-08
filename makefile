@@ -1,49 +1,57 @@
+include common.mk
+
 # Need to export as ENV var
 export TEMPLATE_DIR = templates
+export CSS_LOC = ../style.css
 
 # Set up some variables for directories we'll use:
-BOX_DIR = bigbox
-BOX_DATA = $(BOX_DIR)/data
+DOCKER_USER = gcallah
 DOCKER_DIR = docker
-DOCUMENTATION_DIR = docs
 REQ_DIR = .
 REPO = indras_net
+WEB_STATIC = static
 MODELS_DIR = models
 NB_DIR = notebooks
+API_DIR = APIServer
+LIB_DIR = lib
+REG_DIR = db
+CAP_DIR = capital
+PYNBFILES = $(shell ls $(MODELS_DIR)/*.py)
+PRO_DIR = profiler
 REACT_TOP = webapp
 REACT_BUILD = $(REACT_TOP)/build
 REACT_PUBLIC = $(REACT_TOP)/public
 REACT_SRC = $(REACT_TOP)/src
 REACT_MAIN = webapp.html
-WEB_STATIC = static
-API_DIR = APIServer
-LIB_DIR = lib
-REG_DIR = registry
-PYLINT = flake8
-PYLINTFLAGS =
-PYTHONFILES = $(shell ls $(MODELS_DIR)/*.py)
+PROFILE_SAVE_LOC = $(PRO_DIR)/profiles
 
-UTILS_DIR = utils
+
 PTML_DIR = html_src
 INCS = $(TEMPLATE_DIR)/head.txt $(TEMPLATE_DIR)/logo.txt $(TEMPLATE_DIR)/menu.txt
 
 HTMLFILES = $(shell ls $(PTML_DIR)/*.ptml | sed -e 's/.ptml/.html/' | sed -e 's/html_src\///')
 
+local: $(HTMLFILES) $(INCS)
+
+%.html: $(PTML_DIR)/%.ptml $(INCS)
+		python3 $(UTILS_DIR)/html_checker.py $<
+		$(UTILS_DIR)/html_include.awk <$< >$@
+
+
 MODEL_REGISTRY = $(REG_DIR)/models
 MODELJSON_FILES = $(shell ls $(MODELS_DIR)/*.py | sed -e 's/.py/_model.json/' | sed -e 's/$(MODELS_DIR)\//$(REG_DIR)\/models\//')
 JSON_DESTINATION = $(MODEL_REGISTRY)/models.json
 
-FORCE:
+# create a pyinstrument profile
+%.profile :
+	python3 -m pyinstrument -o $(PROFILE_SAVE_LOC)/$*.txt -r text -t $(MODELS_DIR)/$*.py
 
-notebooks: $(PYTHONFILES)
-	cd $(NB_DIR); make notebooks
+# create a cProfile
+%.cprofile :
+	python3 -m cProfile -s filename -s tottime $(MODELS_DIR)/$*.py >> $(PROFILE_SAVE_LOC)/$@
 
-local: $(HTMLFILES) $(INCS)
-
-%.html: $(PTML_DIR)/%.ptml $(INCS)
-	python3 $(UTILS_DIR)/html_checker.py $<
-	$(UTILS_DIR)/html_include.awk <$< >$@
-	git add $@
+notebooks: $(PYNBFILES)
+	cd $(NB_DIR); $(MAKE) notebooks
 
 $(MODEL_REGISTRY)/%_model.json: $(MODELS_DIR)/%.py
 	python3 json_generator.py $< >$@
@@ -71,21 +79,29 @@ prod_pkgs: FORCE
 dev_pkgs: FORCE
 	pip3 install -r $(REQ_DIR)/requirements-dev.txt
 
-submod: FORCE
+submod_init: FORCE
 	git submodule init $(UTILS_DIR)
 	git submodule update $(UTILS_DIR)
 
-mac_dev_env: dev_pkgs submod
-	./setup.sh .bash_profile
-
-linux_dev_env: dev_pkgs submod
-	./setup.sh .bashrc
-
+dev_env: dev_pkgs submod_init
+	./setup.sh INDRA_HOME
 	@echo "   "
-	# To enable debugging statements while running the models, set INDRA_DEBUG 
-	# environment variable to True. Deeper levels of debugging statements can be 
+	# To enable debugging statements while running the models, set INDRA_DEBUG
+	# environment variable to True. Deeper levels of debugging statements can be
 	# enabled with INDRA_DEBUG2 and INDRA_DEBUG3 environment variables.
 
+prod_env: prod_pkgs
+	./setup.sh INDRA_HOME
+
+# build tags file for vim:
+tags: FORCE
+	ctags --recurse .
+	git add tags
+
+submod_update:
+	cd utils; git pull origin master
+
+# Install the React webapp's dependencies:
 setup_react: FORCE
 	cd $(REACT_TOP); npm install
 
@@ -97,47 +113,28 @@ $(REACT_PUBLIC)/$(REACT_MAIN): $(REACT_FILES)
 	mv $(REACT_BUILD)/index.html $(REACT_BUILD)/$(REACT_MAIN)
 	cp -r $(REACT_BUILD)/* .
 
-# build tags file for vim:
-tags: FORCE
-	ctags --recurse .
-	git add tags
-
-submods:
-	cd utils; git pull origin master
-
-# run tests then commit all, then push
+# run tests, build the web pages, then commit all and push
 # add notebooks back in as target once debugged!
-prod: local pytests github
-
-# how do we trigger heroku reload of requirements?
-heroku:
-	git push heroku master
-
-tests: pytests
-
-pytests: FORCE
-	cd $(MODELS_DIR); make tests
-	cd $(LIB_DIR); make tests
-	cd $(REG_DIR); make tests
-	cd $(API_DIR); make tests
-	cd capital; make tests
-	# put this back in once working:
-	# cd epidemics; make tests
-
-jstests: FORCE
-	cd $(REACT_TOP); make tests
-
-dockertests:
-	docker build -t gcallah/$(REPO) -f $(DOCKER_DIR)/Dockerfile .
-
-github:
+prod: local all_tests
 	- git commit -a
 	git push origin master
 
-lint: $(patsubst %.py,%.pylint,$(PYTHONFILES))
+# call this target all_tests to avoid collision with target
+# in common.mk
+all_tests: FORCE
+	$(MAKE) --directory=$(MODELS_DIR) tests PKG=$(MODELS_DIR)
+	$(MAKE) --directory=$(LIB_DIR) tests PKG=$(LIB_DIR)
+	$(MAKE) --directory=$(API_DIR) tests PKG=$(API_DIR)
+	$(MAKE) --directory=$(CAP_DIR) tests PKG=$(CAP_DIR)
+	$(MAKE) --directory=$(REG_DIR) tests PKG=$(REG_DIR)
+	# put this back in once working:
+	# $(MAKE) --directory=$(EPI_DIR) tests
 
-%.pylint:
-	$(PYLINT) $(PYLINTFLAGS) $*.py
+jstests: FORCE
+	cd $(REACT_TOP); $(MAKE) tests
+
+dockertests:
+	docker build -t $(DOCKER_USER)/$(REPO) -f $(DOCKER_DIR)/Dockerfile .
 
 yaml_test:
 	# validate our yaml:
@@ -145,43 +142,30 @@ yaml_test:
 
 # dev container has dev tools
 dev_container: $(DOCKER_DIR)/Dockerfile $(REQ_DIR)/requirements.txt $(REQ_DIR)/requirements-dev.txt
-	docker build -t gcallah/$(REPO)-dev -f $(DOCKER_DIR)/Dockerfile .
+	docker build -t $(DOCKER_USER)/$(REPO)-dev -f $(DOCKER_DIR)/Dockerfile .
 
 # prod container has only what's needed to run
 prod_container: $(DOCKER_DIR)/Deployable $(REQ_DIR)/requirements.txt
 	docker system prune -f
-	docker build -t gcallah/$(REPO) --no-cache --build-arg repo=$(REPO) -f $(DOCKER_DIR)/Deployable .
+	docker build -t $(DOCKER_USER)/$(REPO) --no-cache --build-arg repo=$(REPO) -f $(DOCKER_DIR)/Deployable .
 
 # deploy prod containerr
 deploy_container: prod_container
-	docker push gcallah/$(REPO):latest
+	docker push $(DOCKER_USER)/$(REPO):latest
 
-# extract docstrings from the library, exclude tests
-docs:
-	# Clean the documentation library
-	mkdir -p $(DOCUMENTATION_DIR)
-	cd $(DOCUMENTATION_DIR) ;\
-	rm -rf * ;\
-	mkdir lib models
+docs: FORCE  # make sure we don't run this in top level!
+	echo "Don't run docs in top level makefile: use all_docs."
 
-	# Generate documentation for the library
-	cd $(DOCUMENTATION_DIR)/lib ;\
-	pydoc3 -w `find ../../$(LIB_DIR) -name '*.py' -not -name '__init__.py' | grep -v tests`
-
-	# Generate documentation for models
-	cd $(DOCUMENTATION_DIR)/models ;\
-	pydoc3 -w `find ../../$(MODELS_DIR) -name '*.py' -not -name '__init__.py' | grep -v tests`
-
-nocrud:
-	-rm *~
-	-rm *.log
-	-rm *.out
-	-rm .*swp
-	-rm *.csv
-	-rm models/.coverage
-
-.PHONY: pydoc
+# extract docstrings from the code
+all_docs:
+	$(MAKE) --directory=$(MODELS_DIR) docs
+	$(MAKE) --directory=$(LIB_DIR) docs
+	$(MAKE) --directory=$(REG_DIR) docs
+	$(MAKE) --directory=$(API_DIR) docs
+	$(MAKE) --directory=$(CAP_DIR) docs
 
 # Build the webapp react docker image
 webapp-image:
 	docker build -f webapp/Dockerfile.dev -t gcallah/indras_webapp webapp
+
+.PHONY: pydoc

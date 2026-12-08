@@ -11,3 +11,4 @@ propargs>=0.0.20
 seaborn>=0.13
 aiohttp>=3.12
 requests>=2.32
+lru-dict>=1.3

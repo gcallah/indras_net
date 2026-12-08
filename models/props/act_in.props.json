@@ -1,0 +1,72 @@
+{
+  "grid_height": {
+    "val": 20,
+    "question": "What is the grid height?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 2
+  },
+  "grid_width": {
+    "val": 20,
+    "question": "What is the grid width?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 2
+  },
+  "num_active": {
+    "val": 160,
+    "question": "How many active agents do you want?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 1
+  },
+  "num_inactive": {
+    "val":160,
+    "question": "How many inactive agents do you want?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 1
+  },
+"nearby_cells": {
+    "val": 5,
+    "question": "what's the cell's inner  neighborhood size?",
+    "atype": "INT",
+    "hival": 50,
+    "lowval": 1
+  },
+"farther_cells": {
+    "val": 10,
+    "question": "what's the cell's outer neighborhood size?",
+    "atype": "INT",
+    "hival": 50,
+    "lowval": 1
+  },
+
+"activation_strengh": {
+    "val": 1,
+    "question": "What's the strengh of activation(>0)?",
+    "atype": "DBL",
+    "hival": 10,
+    "lowval": 0.1
+  },
+
+"inhibition_strengh": {
+    "val": -0.1,
+    "question": "What's the strengh of inhibition(<0)?",
+    "atype": "DBL",
+    "hival": -0.1,
+    "lowval": -10
+  },
+"bias": {
+    "val": 0,
+    "question": "What's the bias of the cells? inhition< 0 <activation",
+    "atype": "DBL",
+    "hival": 10,
+    "lowval": -10
+  },
+
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  }
+}

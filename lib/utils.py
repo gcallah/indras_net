@@ -4,12 +4,17 @@ This file contains miscellaneous.
 import os
 import random
 
+from math import pi, sin
+
 from propargs.propargs import PropArgs
 
 DEF_MODEL_DIR = "models"
 
 INDRA_HOME_VAR = "INDRA_HOME"
 PA_INDRA_HOME = "/home/IndraABM/IndraABM"
+PA_INDRA_NET = "/home/indrasnet/indras_net"
+
+USER_TYPE_VAR = "user_type"
 
 INDRA_DEBUG_VAR = "INDRA_DEBUG"
 INDRA_DEBUG2_VAR = "INDRA_DEBUG2"
@@ -28,6 +33,13 @@ def gaussian(mean, sigma, trim_at_zero=True):
         if sample < 0:
             sample *= -1
     return sample
+
+
+def ratio_to_sin(ratio):
+    """
+    Take a ratio of y to x and turn it into a sine.
+    """
+    return sin(ratio * pi / 2)
 
 
 def get_func_name(f):
@@ -49,15 +61,15 @@ def get_model_dir(model_dir):
 
 def get_prop_path(model_name, model_dir=None):
     model_dir = get_model_dir(model_dir)
-    ihome = os.getenv(INDRA_HOME_VAR, PA_INDRA_HOME)
+    ihome = get_indra_home()
     return ihome + "/" + model_dir + "/props/" + model_name + ".props.json"
 
 
 def init_props(model_nm, props=None, model_dir=None,
                skip_user_questions=False):
-    model_dir = get_model_dir(model_dir)
-    props_file = get_prop_path(model_nm, model_dir=model_dir)
     if props is None:
+        model_dir = get_model_dir(model_dir)
+        props_file = get_prop_path(model_nm, model_dir=model_dir)
         pa = PropArgs.create_props(model_nm,
                                    ds_file=props_file,
                                    skip_user_questions=skip_user_questions)
@@ -67,6 +79,14 @@ def init_props(model_nm, props=None, model_dir=None,
                                    skip_user_questions=skip_user_questions)
 
     return pa
+
+
+def get_indra_home(default=PA_INDRA_HOME):
+    return os.getenv(INDRA_HOME_VAR, default)
+
+
+def get_user_type(default=None):
+    return os.getenv(USER_TYPE_VAR, default)
 
 
 class Debug:

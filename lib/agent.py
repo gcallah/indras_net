@@ -7,15 +7,14 @@ import sys
 from math import pi, sin
 from random import random
 from functools import wraps
-import os
 import pickle
 
 import numpy as np
 # from typing import Callable
 
-from lib.utils import get_func_name, Debug, PA_INDRA_HOME
+import lib.utils as utl
 
-DEBUG = Debug()
+DEBUG = utl.Debug()
 
 # x and y indices
 X = 0
@@ -93,6 +92,7 @@ def is_space(thing):
 def join(agent1, agent2):
     """
     Create connection between agent1 and agent2.
+    agent1 should be a group.
     """
     if not is_group(agent1):
         print("Attempt to place " + str(agent2)
@@ -124,23 +124,23 @@ def split(agent1, agent2):
         return True
 
 
-def switch(agent_nm, grp1_nm, grp2_nm, exec_key):
+def switch(agent_nm, grp1_nm, grp2_nm):
     """
     Move agent from grp1 to grp2.
     We first must recover agent objects from the registry.
     """
-    from registry.registry import get_agent
-    agent = get_agent(agent_nm, exec_key)
+    import lib.actions as acts
+    agent = acts.get_agent(agent_nm)
     if agent is None:
         if DEBUG.debug_lib:
             print("In switch; could not find agent: " + str(agent))
         return
-    grp1 = get_agent(grp1_nm, exec_key)
+    grp1 = acts.get_agent(grp1_nm)
     if grp1 is None:
         if DEBUG.debug_lib:
             print("In switch; could not find from group: " + str(grp1))
         return
-    grp2 = get_agent(grp2_nm, exec_key)
+    grp2 = acts.get_agent(grp2_nm)
     if grp2 is None:
         if DEBUG.debug_lib:
             print("In switch; could not find to group: " + str(grp2))
@@ -160,14 +160,13 @@ class AgentEncoder(json.JSONEncoder):
     The JSON encoder base class for all descendants
     of Agent.
     """
-
     def default(self, o):
         if hasattr(o, 'to_json'):
             return o.to_json()
         elif isinstance(o, np.int64):
             return int(o)
         elif isinstance(o, types.FunctionType):
-            return get_func_name(o)  # can't JSON a function!
+            return utl.get_func_name(o)  # can't JSON a function!
         else:
             return json.JSONEncoder.default(self, o)
 
@@ -179,20 +178,8 @@ class Agent(object):
     """
 
     def __init__(self, name, attrs=None, action=None, duration=INF,
-                 prim_group=None, serial_obj=None, exec_key=None, **kwargs):
-        from registry.registry import reg_agent
-        if serial_obj is not None:
-            # We've moved the registering of restored objects into the registry
-            # itself.
-            self.restore(serial_obj)
-        else:  # or build it anew:
-            self.exec_key = exec_key
-            self._construct_anew(name, attrs=attrs, action=action,
-                                 duration=duration, prim_group=prim_group)
-            reg_agent(self.name, self, self.exec_key)
-
-    def _construct_anew(self, name, attrs=None, action=None,
-                        duration=INF, prim_group=None):
+                 prim_group=None, **kwargs):
+        import lib.actions as acts
         self.type = type(self).__name__
         self.name = name
         self.action = action
@@ -204,6 +191,7 @@ class Agent(object):
         self.active = True
         self.pos = None
         self.prim_group = None if prim_group is None else str(prim_group)
+        acts.get_model().reg_agent(name, self)
 
     def set_prim_group(self, group):
         """
@@ -226,36 +214,7 @@ class Agent(object):
     def restore(self, serial_obj):
         self.from_json(serial_obj)
 
-    def __pickle_func(self, pickle_file: str, func):
-        if DEBUG.debug_lib:
-            print("Pickling to: {}".format(pickle_file))
-        with open(pickle_file, 'wb') as file:
-            pickle.dump(func, file)
-        from registry.registry import registry
-        registry[self.exec_key]['functions'][func.__name__] = pickle_file
-
-    def __get_pickle_file(self):
-        indra_dir = os.getenv("INDRA_HOME", PA_INDRA_HOME)
-        db_dir = os.path.join(indra_dir, 'registry', 'db')
-        pickle_file = os.path.join(db_dir, '{}-{}-{}.pkl'
-                                   .format(self.exec_key, self.name,
-                                           self.action.__name__))
-        return pickle_file
-
     def to_json(self):
-        from registry.registry import registry
-        # only pickle if action is not none and it hasnt been pickled already
-        if self.action is not None and self.action.__name__ not in \
-                registry[self.exec_key]['functions']:
-            pickle_file = self.__get_pickle_file()
-            self.__pickle_func(pickle_file, self.action)
-            action_val = pickle_file
-        elif self.action is not None and self.action.__name__ in \
-                registry[self.exec_key]['functions']:
-            action_val = registry[self.exec_key]['functions'][
-                self.action.__name__]
-        else:
-            action_val = None
         return {"name": self.name,
                 "type": self.type,
                 "duration": self.duration,
@@ -264,17 +223,18 @@ class Agent(object):
                 "active": self.active,
                 "prim_group": self.prim_group,
                 "neighbors": None,
-                "action": action_val,
-                "exec_key": self.exec_key,
                 }
 
-    def from_json(self, serial_agent):
-        action = serial_agent["action"]
-        if action is not None:
-            with open(action, 'rb') as file:
-                self.action = pickle.load(file)
+    def _restore_func(self, serial_agent, json_name):
+        fpath = serial_agent[json_name]
+        if fpath is not None:
+            with open(fpath, 'rb') as file:
+                return pickle.load(file)
         else:
-            self.action = None
+            return None
+
+    def from_json(self, serial_agent):
+        self.action = self._restore_func(serial_agent, "action")
         self.active = serial_agent["active"]
         self.attrs = serial_agent["attrs"]
         if not serial_agent["pos"]:
@@ -293,7 +253,6 @@ class Agent(object):
 
     def primary_group(self):
         return self.prim_group
-        # return get_group(self.prim_group, exec_key=self.exec_key)
 
     def group_name(self):
         return self.prim_group
@@ -377,6 +336,13 @@ class Agent(object):
     def __iter__(self):
         return iter(self.attrs)
 
+    def set_action(self, new_action):
+        """
+        `new_action` must be a function!
+        We will call it when it is the member's turn to act.
+        """
+        self.action = new_action
+
     def __call__(self, **kwargs):
         """
         Agents will 'act' by being called as a function.
@@ -408,24 +374,6 @@ class Agent(object):
             self.active = False
         return acted, moved
 
-    def __iadd__(self, scalar):
-        """
-        Empty implementation for now.
-        """
-        return self
-
-    def __isub__(self, scalar):
-        """
-        Empty implementation for now.
-        """
-        return self
-
-    def __imul__(self, scalar):
-        """
-        Empty implementation for now.
-        """
-        return self
-
     def __add__(self, other):
         """
         Adds agent and group to make new group.
@@ -443,8 +391,8 @@ class Agent(object):
         Move this agent to a random pos within max_move
         of its current pos.
         """
-        from registry.registry import get_env
-        env = get_env(self.exec_key)
+        import lib.actions as acts
+        env = acts.get_even()
         if (self.is_located() and env is not None
                 and not env.is_full()):
             new_xy = None
@@ -469,7 +417,8 @@ class Agent(object):
             return False
 
     def add_group(self, group):
-        self.prim_group = str(group)
+        if not self.prim_group:
+            self.prim_group = str(group)
         return True
 
     def switch_groups(self, g1, g2):
@@ -477,3 +426,6 @@ class Agent(object):
             print("Could not delete ", str(g1))
         if not self.add_group(g2):
             print("Could not add agent to ", str(g2))
+
+    def has_color(self):
+        return False

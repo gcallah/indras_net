@@ -5,11 +5,11 @@ of agents that share a timeline and a Space.
 import json
 import traceback
 
-from lib.agent import Agent, AgentEncoder, join
+import lib.agent as agt
 import lib.display_methods as disp
-from lib.space import Space
-from lib.user import TEST, API
-from lib.utils import agent_by_name
+import lib.space as spc
+import lib.user as user
+import lib.utils as utl
 
 DEF_USER = "User"
 
@@ -26,15 +26,26 @@ POP_SEP = ", "
 color_num = 0
 
 
+def get_color(pop, variety):
+    if variety in pop and pop.has_color(variety):
+        return pop.get_color(variety)
+    else:
+        global color_num
+        color_num += 1
+        return disp.get_color(variety, color_num)
+
+
 class PopHist:
     """
         Data structure to record the fluctuating numbers of various agent
         types.
     """
 
-    def __init__(self, serial_pops=None):
+    def __init__(self, serial_pops=None, colors={}):
         self.pops = {}
         self.periods = 0
+        self.pops_colored = False
+        self.colors = colors  # we expect a dict mapping {name: color}
         if serial_pops is not None:
             self.from_json(serial_pops)
 
@@ -56,6 +67,32 @@ class PopHist:
     def add_period(self):
         self.periods += 1
 
+    def are_pops_colored(self):
+        """
+        Are any of the pops colored?
+        """
+        return self.pops_colored
+
+    def add_color(self, name, color):
+        """
+        Adds coloring for a member of pop hist (for graphing).
+        """
+        self.colors[name] = color
+        self.pops_colored = True
+
+    def get_color(self, name):
+        """
+        Get the color for a pop. This assumes it is there!
+        """
+        assert name in self.colors
+        return self.colors[name]
+
+    def has_color(self, name):
+        """
+        See if a pop has a specific color.
+        """
+        return name in self.colors
+
     def record_pop(self, mbr, count):
         if mbr not in self.pops:
             self.pops[mbr] = []
@@ -69,7 +106,7 @@ class PopHist:
         return {"periods": self.periods, "pops": self.pops}
 
 
-class Env(Space):
+class Env(spc.Space):
     """
     A collection of entities that share a space and time.
     An env *is* a space and *has* a timeline (PopHist).
@@ -133,11 +170,14 @@ class Env(Space):
         return rep
 
     def __repr__(self):
-        return json.dumps(self.to_json(), cls=AgentEncoder, indent=4,
+        return json.dumps(self.to_json(), cls=agt.AgentEncoder, indent=4,
                           sort_keys=True)
 
     def restore_env(self, serial_obj):
         self.from_json(serial_obj)
+
+    def get_pop_hist(self):
+        return self.pop_hist
 
     def get_periods(self):
         return self.pop_hist.periods
@@ -150,7 +190,7 @@ class Env(Space):
         if isinstance(group, str):
             grp_nm = group
         else:
-            grp_nm = agent_by_name(group)
+            grp_nm = utl.agent_by_name(group)
         if grp_nm not in self.womb:
             self.womb[grp_nm] = 1  # first addition!
         else:
@@ -167,9 +207,8 @@ class Env(Space):
             num_to_add = self.womb[grp_nm]
             mbr_num = grp.num_mbrs_ever
             while num_to_add > 0:
-                new_agent = grp.mbr_creator(grp_nm, mbr_num,
-                                            exec_key=self.exec_key)
-                join(grp, new_agent)
+                new_agent = grp.mbr_creator(grp_nm, mbr_num)
+                agt.join(grp, new_agent)
                 self.place_member(new_agent)
                 num_to_add -= 1
                 mbr_num += 1
@@ -202,9 +241,9 @@ class Env(Space):
         return census_str
 
     def has_disp(self):
-        if not disp.plt_present:
-            self.user.tell("ERROR: Graphing does not seem to be enabled: "
-                           + disp.plt_present_error_message)
+        if not disp.are_graphics_present():
+            self.user.tell("ERROR: Graphing is not enabled: "
+                           + disp.no_graphics_msg)
             return False
         else:
             return True
@@ -275,14 +314,6 @@ class Env(Space):
         else:
             return None
 
-    def get_color(self, variety):
-        if variety in self.members and self.members[variety].has_color():
-            return self.members[variety].get_color()
-        else:
-            global color_num
-            color_num += 1
-            return disp.get_color(variety, color_num)
-
     def get_marker(self, variety):
         if variety in self.members:
             return self.members[variety].get_marker()
@@ -292,11 +323,14 @@ class Env(Space):
     def line_data(self):
         period = None
         data = {}
+        color_info_loc = self.members
+        if self.pop_hist.are_pops_colored():
+            color_info_loc = self.pop_hist
         for var in self.pop_hist.pops:
             if var != self.exclude_member:
                 data[var] = {}
                 data[var]["data"] = self.pop_hist.pops[var]
-                data[var]["color"] = self.get_color(var)
+                data[var]["color"] = get_color(color_info_loc, var)
                 if not period:
                     period = len(data[var]["data"])
         return period, data
@@ -314,7 +348,7 @@ class Env(Space):
             if var != self.exclude_member:
                 data[var] = {}
                 data[var]["data"] = self.pop_hist.pops[var]
-                data[var]["color"] = self.get_color(var)
+                data[var]["color"] = get_color(self.members, var)
                 if not period:
                     period = len(data[var]["data"])
         return period, data
@@ -327,9 +361,9 @@ class Env(Space):
         hold agents with positions.
         This assumption is dangerous, and we should address it.
         """
-        if not disp.plt_present:
+        if not disp.are_graphics_present():
             self.user.tell("ERROR: Graphing package encountered a problem: "
-                           + disp.plt_present_error_message)
+                           + disp.no_graphics_msg)
             return
 
         data = {}
@@ -345,7 +379,7 @@ class Env(Space):
             for agent_nm in current_group:
                 # temp fix for one of the dangers mentioned above:
                 # we might not be at the level of agents!
-                if isinstance(current_group[agent_nm], Agent):
+                if isinstance(current_group[agent_nm], agt.Agent):
                     current_agent_pos = current_group[agent_nm].pos
                     if current_agent_pos is not None:
                         (x, y) = current_agent_pos
@@ -354,4 +388,4 @@ class Env(Space):
         return data
 
     def headless(self):
-        return (self.user_type == API) or (self.user_type == TEST)
+        return (self.user_type == user.API) or (self.user_type == user.TEST)

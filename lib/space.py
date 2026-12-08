@@ -4,13 +4,13 @@ of agents related spatially.
 """
 import json
 import math
-from math import sqrt, atan, degrees
-from random import randint
-from lib.agent import is_group, AgentEncoder, X, Y
-from lib.group import Group
-from lib.utils import Debug
+import random
 
-DEBUG = Debug()
+import lib.agent as agt
+import lib.group as grp
+import lib.utils as utl
+
+DEBUG = utl.Debug()
 
 DEF_WIDTH = 10
 DEF_HEIGHT = 10
@@ -26,7 +26,30 @@ FAR_AWAY = 100000000  # Just some very big number!
 
 ALL_FULL = "Can't fit more agents in this space!"
 
+MAX_TEMP_NUM = 2 ** 64
+
+MOORE = "Moore"
+VON_N = "VonNeumann"
+
+Y = agt.Y
+X = agt.X
+
 region_dict = {}
+
+
+def reset_region_dict():
+    global region_dict
+    region_dict = {}
+
+
+def gen_temp_grp_nm(s):
+    """
+    This makes "sure" that grp names are unique.
+    Of course, roughly 1 / MAX_TEMP_NUM times we will
+    create a duplicate name... but that shouldn't happen
+    before the heat death of the universe.
+    """
+    return s + str(random.randint(0, MAX_TEMP_NUM))
 
 
 class SpaceFull(Exception):
@@ -39,18 +62,31 @@ class SpaceFull(Exception):
 
 def out_of_bounds(x, y, x1, y1, x2, y2):
     """
-    Is point x, y off the grid defined by x1, y1, x2, y2?
+    Is point x, y off the grid defined by x1, y1, x2, y2
+    x1 and y1 are inclusive, and in bounds
+    x2 and y2 are exclusive, and out of bounds
     """
     return (x < x1 or x >= x2
             or y < y1 or y >= y2)
 
 
 def debug_agent_pos(agent):
+    """
+    Prints agent id and position
+    """
     if DEBUG.debug_lib:
         print(str(agent), "with id", id(agent), "is at", agent.get_pos())
 
 
 def bound(point, lower, upper):
+    """
+    Input:  a point to check against the upper and lower bounds
+    Output: If the point is in the range of lower and upper, inclusive, the
+            value of the point is returned
+
+            If the point is out of bounds, then the value of
+            the closest bounds is returned
+    """
     return min(max(point, lower), upper)
 
 
@@ -65,7 +101,7 @@ def distance(a1, a2):
     else:
         debug_agent_pos(a1)
         debug_agent_pos(a2)
-        return sqrt(
+        return math.sqrt(
             ((a2.get_x() - a1.get_x()) ** 2)
             + ((a2.get_y() - a1.get_y()) ** 2)
         )
@@ -73,40 +109,29 @@ def distance(a1, a2):
 
 def in_hood(agent, other, hood_sz):
     """
-    Check whether the distance between two objects is smaller than
-    the given distance
+    Check whether agent and other are within a certain distance
+    of each other.
     """
     d = distance(agent, other)
     if DEBUG.debug2_lib:
         print("Distance between " + str(agent)
               + " and " + str(other) + " is "
               + str(d))
-    return d < hood_sz
-
-
-def fill_neighbor_coords(agent, height, include_self):
-    agent_x = agent.get_x()
-    agent_y = agent.get_y()
-    neighbor_y_coords = []
-    for i in range(-height, 0):
-        neighbor_y_coords.append(i)
-    if include_self:
-        neighbor_y_coords.append(0)
-    for i in range(1, height + 1):
-        neighbor_y_coords.append(i)
-    return agent_x, agent_y, neighbor_y_coords
+    return d <= hood_sz
 
 
 def get_xy_from_str(coord_str):
-    parts = coord_str[1:-1]
-    parts = parts.split(",")
-    return [int(parts[0]), int(parts[1])]
+    """
+    Return x and y integers from a string coordinate tuple ex."(5, 6)"
+    """
+    x, y = coord_str[1:-1].split(",")
+    return int(x), int(y)
 
 
 def exists_neighbor(agent, pred=None, exclude_self=True, size=1,
                     region_type=None, **kwargs):
-    from registry.registry import get_env
-    env = get_env(agent.exec_key)
+    import lib.actions as acts
+    env = acts.get_even()
     return env.exists_neighbor(agent,
                                pred=pred,
                                exclude_self=exclude_self,
@@ -114,10 +139,28 @@ def exists_neighbor(agent, pred=None, exclude_self=True, size=1,
                                region_type=region_type)
 
 
+def get_neighbors(agent, pred=None, exclude_self=True, size=1,
+                  region_type=MOORE, model_name=None):
+    """
+    Get the Moore neighbors for an agent.
+    We might expand this in the future to allow von Neumann hoods!
+    Also, we have a messed up situation with some funcs taking
+    `include_self` and some taking `exclude_self`: for sweet love of Jesus, let
+    us use one or the other!
+    """
+    import lib.actions as acts
+    env = acts.get_even()
+    if region_type == MOORE:
+        return env.get_moore_hood(agent, pred=pred, size=size,
+                                  model_name=model_name)
+    else:
+        return env.get_vonneumann_hood(agent, pred=pred, size=size)
+
+
 def get_neighbor(agent, pred=None, exclude_self=True, size=1,
                  region_type=None, **kwargs):
-    from registry.registry import get_env
-    env = get_env(agent.exec_key)
+    import lib.actions as acts
+    env = acts.get_even()
     return env.get_neighbor(agent,
                             pred=pred,
                             exclude_self=exclude_self,
@@ -127,8 +170,8 @@ def get_neighbor(agent, pred=None, exclude_self=True, size=1,
 
 def get_num_of_neighbors(agent, exclude_self=False, pred=None, size=1,
                          region_type=None, **kwargs):
-    from registry.registry import get_env
-    env = get_env(agent.exec_key)
+    import lib.actions as acts
+    env = acts.get_even()
     return env.get_num_of_neighbors(agent,
                                     exclude_self=True,
                                     pred=None,
@@ -138,8 +181,8 @@ def get_num_of_neighbors(agent, exclude_self=False, pred=None, size=1,
 
 def neighbor_ratio(agent, pred_one, pred_two=None, size=1, region_type=None,
                    **kwargs):
-    from registry.registry import get_env
-    env = get_env(agent.exec_key)
+    import lib.actions as acts
+    env = acts.get_even()
     return env.neighbor_ratio(agent, pred_one,
                               pred_two=pred_two,
                               size=size,
@@ -147,7 +190,7 @@ def neighbor_ratio(agent, pred_one, pred_two=None, size=1, region_type=None,
 
 
 def degrees_between(x_dif, y_dif):
-    return degrees(atan(y_dif / x_dif))
+    return math.degrees(math.atan(y_dif / x_dif))
 
 
 def opposing_angle(pos1, pos2):
@@ -192,7 +235,7 @@ def get_move_angle(agent, agents_in_range):
     return opposing_angle([0, 0], [vector_x, vector_y])
 
 
-class Space(Group):
+class Space(grp.Group):
     """
     A collection of entities that share a space.
     The way we handle space assignment is, default to random,
@@ -212,6 +255,7 @@ class Space(Group):
         else:
             self.width = width
             self.height = height
+            self.center = (width // 2, height // 2)
             # the location of members in the space {(tuple):Agent}
             self.locations = {}
             # by making two class methods for rand_place_members and
@@ -221,6 +265,9 @@ class Space(Group):
                 self.rand_place_members(self.members)
             else:
                 self.consec_place_members(self.members)
+
+    def get_center(self):
+        return self.center
 
     def restore(self, serial_obj):
         self.from_json(serial_obj)
@@ -250,17 +297,17 @@ class Space(Group):
         self.random_placing = rep["random_placing"]
 
     def __repr__(self):
-        return json.dumps(self.to_json(), cls=AgentEncoder, indent=4)
+        return json.dumps(self.to_json(), cls=agt.AgentEncoder, indent=4)
 
     def grid_size(self):
         """
-        How big is da grid?
+        How big is the grid?
         """
         return self.width * self.height
 
     def is_full(self):
         """
-        Is da grid full?
+        Is the grid full?
         """
         if len(self.locations) >= self.grid_size():
             if DEBUG.debug2_lib:
@@ -277,7 +324,7 @@ class Space(Group):
         """
         if members is not None:
             for nm, mbr in members.items():
-                if not is_group(mbr):  # by default don't locate groups
+                if not agt.is_group(mbr):  # by default don't locate groups
                     self.place_member(mbr, max_move)
                 else:  # place composite's members
                     self.rand_place_members(mbr.members, max_move)
@@ -288,9 +335,10 @@ class Space(Group):
         Place members consecutively, starting from (0, 0) and
         moving to (1, 0), (2, 0), etc
         """
+        print("Using consecutive placing of members.")
         if members is not None:
             for nm, mbr in members.items():
-                if not is_group(mbr):
+                if not agt.is_group(mbr):
                     if curr_col < self.width:
                         self.place_member(mbr, xy=(curr_col, curr_row))
                         if DEBUG.debug_lib:
@@ -313,7 +361,7 @@ class Space(Group):
         With constraints, narrow to that range.
         """
         high = self.width if high is None else high
-        return randint(low, high)
+        return random.randint(low, high)
 
     def rand_y(self, low=0, high=None):
         """
@@ -322,19 +370,19 @@ class Space(Group):
         With constraints, narrow to that range.
         """
         high = self.height if high is None else high
-        return randint(low, high)
+        return random.randint(low, high)
 
     def constrain_x(self, x):
         """
         Pull x in bounds if it ain't.
         """
-        return bound(x, 0, self.width - 1)
+        return bound(x, 0, self.width)
 
     def constrain_y(self, y):
         """
         Pull y in bounds if it ain't.
         """
-        return bound(y, 0, self.height - 1)
+        return bound(y, 0, self.height)
 
     def get_row_view(self, x, y, dist):
         pass
@@ -372,11 +420,11 @@ class Space(Group):
         If cell is empty return None.
         Always make location a str for serialization.
         """
-        from registry.registry import get_agent
+        import lib.actions as acts
         if self.is_empty(x, y):
             return None
         agent_nm = self.locations[str((x, y))]
-        return get_agent(agent_nm, self.exec_key)
+        return acts.get_agent(agent_nm)
 
     def place_member(self, mbr, max_move=None, xy=None, attempts=0):
         """
@@ -395,7 +443,7 @@ class Space(Group):
             print(ALL_FULL, "attempts=", attempts)
             raise (SpaceFull(ALL_FULL))
 
-        if not is_group(mbr):
+        if not agt.is_group(mbr):
             if xy is not None:
                 (x, y) = xy
             else:
@@ -421,6 +469,10 @@ class Space(Group):
             return self.rand_place_members(mbr.members, max_move)
 
     def __iadd__(self, other):
+        """
+        This overrides the += operator
+        Now the += operator can be used to add a member to the space
+        """
         super().__iadd__(other)
         self.place_member(other)
         return self
@@ -431,6 +483,9 @@ class Space(Group):
         locations{} stores agents by name, to look up in registry.
         """
         self.locations[str((x, y))] = member.name
+
+    def get_locations(self):
+        return self.locations
 
     def is_occupied(self, x, y):
         """
@@ -482,74 +537,84 @@ class Space(Group):
             row_hood.name = "Row neighbors"
             return row_hood
 
+    def get_corners(self, start, size, orient=X):
+        """
+        Get the corners of an x or y run of cells.
+        I think we could eliminate the if with enough cleverness.
+        """
+        NW = start
+        if orient == X:
+            first_coord = start[X]
+            y_coord = start[Y]
+            SW = (first_coord, y_coord + 1)
+            NE = (first_coord + size, y_coord)
+            SE = (first_coord + size, y_coord + 1)
+        else:
+            first_coord = start[Y]
+            x_coord = start[X]
+            SW = (x_coord, first_coord + size)
+            NE = (x_coord + 1, first_coord)
+            SE = (x_coord + 1, first_coord + size)
+        return (NW, NE, SW, SE)
+
     def get_x_hood(self, agent, width=1, pred=None, include_self=False,
                    save_neighbors=False):
         """
-        Takes in an agent  and returns a Group
+        Takes in an agent and returns a Group
         of its x neighbors.
         For example, if the agent is located at (0, 0),
-        get_x_hood would return (-1, 0) and (1, 0).
+        get_x_hood would return neighbors between
+        (-1, 0) and (1, 0).
         """
-        if agent is not None:
-            x_hood = Group("x neighbors")
-            agent_x, agent_y, neighbor_x_coords \
-                = fill_neighbor_coords(agent,
-                                       width,
-                                       include_self)
-            for i in neighbor_x_coords:
-                neighbor_x = agent_x + i
-                if not out_of_bounds(neighbor_x, agent_y, 0, 0,
-                                     self.width, self.height):
-                    x_hood += self.get_agent_at(neighbor_x, agent_y)
-            if save_neighbors:
-                agent.neighbors = x_hood
-            return x_hood
+        (NW, NE, SW, SE) = self.get_corners(agent.get_pos(), width)
+        x_hood = region_factory(self, size=1,
+                                NW=NW, NE=NE, SW=SW, SE=SE,
+                                agents_move=False)
+        return x_hood.get_group()
 
-    # for now, let's slow down and not use the saved hood!
     def get_y_hood(self, agent, height=1, pred=None, include_self=False,
                    save_neighbors=False):
         """
         Takes in an agent and returns a Group
-        of its y neighbors.
+        of its x neighbors.
         For example, if the agent is located at (0, 0),
-        get_y_hood would return agents at (0, 2) and (0, 1).
+        get_y_hood would return neighbors between
+        (0, -1) and (0, 1).
         """
-        y_hood = Group("y neighbors")
-        agent_x, agent_y, neighbor_y_coords \
-            = fill_neighbor_coords(agent,
-                                   height,
-                                   include_self)
-        for i in neighbor_y_coords:
-            neighbor_y = agent_y + i
-            if not out_of_bounds(agent_x, neighbor_y, 0, 0,
-                                 self.width, self.height):
-                y_hood += (self.get_agent_at(agent_x, neighbor_y))
-        if save_neighbors:
-            agent.neighbors = y_hood
-        return y_hood
+        (NW, NE, SW, SE) = self.get_corners(agent.get_pos(), height)
+        y_hood = region_factory(self, size=1,
+                                NW=NW, NE=NE, SW=SW, SE=SE,
+                                agents_move=False)
+        return y_hood.get_group()
 
-    def get_vonneumann_hood(self, agent, pred=None, save_neighbors=False):
+    def get_vonneumann_hood(self, agent, pred=None, save_neighbors=False,
+                            size=1):
         """
         Takes in an agent and returns a Group of its
         Von Neumann neighbors.
+        `hood_size` is unused at present, but we should use it!
         """
-        vonneumann_hood = self.get_x_hood(agent) + self.get_y_hood(agent)
+        vonneumann_hood = (self.get_x_hood(agent, width=size)
+                           + self.get_y_hood(agent, height=size))
         if agent.get("save_neighbors", False):
             agent.neighbors = vonneumann_hood
         return vonneumann_hood
 
     def get_moore_hood(self, agent, pred=None, save_neighbors=False,
-                       include_self=False, hood_size=1):
+                       include_self=False, size=1, model_name=None):
         """
         Takes in an agent and returns a Group of its Moore neighbors.
         Should call the region_factory!
         """
+
         region = region_factory(space=self,
                                 center=(agent.get_x(), agent.get_y()),
-                                size=hood_size,
-                                agents_move=not save_neighbors)
+                                size=size,
+                                agents_move=not save_neighbors,
+                                model_name=model_name)
         members = region.get_agents(exclude_self=not include_self, pred=pred)
-        return Group("Moore neighbors", members=members)
+        return grp.Group(gen_temp_grp_nm("Moore neighbors"),
+                         members=members)
 
     def get_square_hood(self, agent, pred=None, save_neighbors=False,
                         include_self=False, hood_size=1):
@@ -563,7 +628,7 @@ class Space(Group):
                                    pred=pred,
                                    save_neighbors=save_neighbors,
                                    include_self=include_self,
-                                   hood_size=hood_size)
+                                   size=hood_size)
 
     def get_neighbor_of_groupX(self, agent, group, save_neighbors=False,
                                hood_size=1):
@@ -573,12 +638,12 @@ class Space(Group):
         We may get the groupX object itself, or we may get passed
         its name.
         """
-        from registry.registry import get_agent
         hood = self.get_square_hood(agent, save_neighbors=save_neighbors,
                                     hood_size=hood_size)
+        import lib.actions as acts
         if isinstance(group, str):
             # lookup group by name
-            group = get_agent(group, self.exec_key)
+            group = acts.get_agent(group)
             if group is None:
                 return None
         for agent_name in hood:
@@ -586,31 +651,34 @@ class Space(Group):
                 return group[agent_name]
         return None
 
-    def get_closest_agent(self, agent):
+    def get_closest_agent(self, agent, size=None):
+        (agent, dist) = self.get_closest_agent_and_dist(agent, size=size)
+        return agent
+
+    def get_closest_agent_and_dist(self, agent, size=None):
+        import lib.actions as acts
         """
         Get the agent' closest to agent on grid.
         """
-        from registry.registry import get_agent
         closest = None
+        # set min much bigger than furthest possible agent:
         min_distance_seen = MAX_WIDTH * MAX_HEIGHT
-        for key, other_nm in self.locations.items():
-            if DEBUG.debug_lib:
-                print("Checking ", other_nm, "for closeness")
-            other = get_agent(other_nm, self.exec_key)
-            if other is agent or other is None:
-                continue
+        if size is None:
+            size = max(MAX_WIDTH, MAX_HEIGHT)
+        for other_nm in get_neighbors(agent, size=size):
+            other = acts.get_agent(other_nm)
             d = distance(agent, other)
             if DEBUG.debug_lib:
-                print("Distance to ", other_nm, "is", d)
+                print("Distance to ", str(other), "is", d)
             if d < min_distance_seen:
                 if DEBUG.debug_lib:
-                    print("Replacing closest with", other_nm)
+                    print("Replacing closest with", str(other))
                 min_distance_seen = d
                 closest = other
-        return closest
+        return (closest, min_distance_seen)
 
     def get_max_distance(self):
-        return sqrt((self.height ** 2) + (self.width ** 2))
+        return math.sqrt((self.height ** 2) + (self.width ** 2))
 
     def point_from_vector(self, angle, max_move, xy, vector_start=(0, 0)):
         """
@@ -665,6 +733,18 @@ class Space(Group):
         return region.get_ratio(pred_one, pred_two=pred_two)
 
 
+def gen_region_name_for_model_at_exec_key(model_name, exec_key, NW=None,
+                                          NE=None, SW=None,
+                                          SE=None, center=None, size=None):
+    return model_name + ":" + str(exec_key) + ":" + \
+           gen_region_name(NW=NW,
+                           NE=NE,
+                           SW=SW,
+                           SE=SE,
+                           center=center,
+                           size=size)
+
+
 def gen_region_name(NW=None, NE=None, SW=None,
                     SE=None, center=None, size=None):
     if center is None:
@@ -674,10 +754,24 @@ def gen_region_name(NW=None, NE=None, SW=None,
 
 
 def region_factory(space=None, NW=None, NE=None, SW=None,
-                   SE=None, center=None, size=None, agents_move=True,
+                   SE=None, center=None, size=1, agents_move=True,
                    **kwargs):
+    import lib.actions as acts
     region_name = gen_region_name(NW=NW, NE=NE, SW=SW, SE=SE,
                                   center=center, size=size)
+    if 'model_name' in kwargs:
+        model_name = kwargs['model_name']
+        exec_key = acts.get_model().exec_key
+        if exec_key is not None and model_name is not None:
+            region_name = gen_region_name_for_model_at_exec_key(model_name,
+                                                                exec_key,
+                                                                NW=NW,
+                                                                NE=NE,
+                                                                SW=SW,
+                                                                SE=SE,
+                                                                center=center,
+                                                                size=size)
+
     if region_name in region_dict:
         return region_dict[region_name]
     else:
@@ -712,25 +806,38 @@ def return_region(space=None, NW=None, NE=None, SW=None,
 
 class Region():
     """
-    This is the base of all regions used for neighborhoods, obstacles,
+    This is the base class for regions used for neighborhoods, obstacles,
     and other sub-divisions of space.
-
-    Region(space, NW=(2, 3), NE=(4, 5), SW=(7, 8), SE=(8, 9))
-    or
-    Region(space, xy=(2, 3), size=7)
     """
-
     def __init__(self, space=None, NW=None, NE=None, SW=None,
                  SE=None, center=None, size=None, agents_move=True, **kwargs):
-        # alternate structure?
-        # self.corners[NW] = nw
+        """
+        Construct a sub-region of a space.
+        We expect the center to be a tuple in the form (x,y).
+
+        NW, NE, SW, and SE are the corners of the region.
+        Size is the distance from the center that will bound the region
+
+
+        There are two ways to initializa a region:
+
+        First way, specify its four corners.
+        Region(space, NW=(0, 3), NE=(3, 3), SW=(0, 0), SE=(3, 0))
+
+        The second way, give its center point and size.
+        Region(space, center=(2, 3), size=7)
+        """
         self.name = gen_region_name(NW, NE, SW, SE, center, size)
         self.space = space
         if (center is not None and size is not None):
+            if not isinstance(center, tuple):
+                raise TypeError("center of a region must be a tuple.")
+            if not isinstance(size, int) and not isinstance(size, float):
+                raise TypeError("size of a region must be a scalar.")
             self.NW = (center[X] - size, center[Y] + size)
-            self.NE = (center[X] + size + 1, center[Y] + size)
-            self.SW = (center[X] - size, center[Y] - size - 1)
-            self.SE = (center[X] + size + 1, center[Y] - size - 1)
+            self.NE = (center[X] + size, center[Y] + size)
+            self.SW = (center[X] - size, center[Y] - size)
+            self.SE = (center[X] + size, center[Y] - size)
             self.center = center
             self.size = size
         else:
@@ -740,7 +847,7 @@ class Region():
             self.SE = SE
             self.center = None
             self.size = None
-        self.check_bounds()
+        self._constrain_corners()
         self.width = abs(self.NW[X] - self.NE[X])
         self.height = abs(self.NW[Y] - self.SW[Y])
         self.agents_move = agents_move
@@ -749,11 +856,24 @@ class Region():
         if not self.agents_move:
             self._load_agents()
 
+    def _constrain_corners(self):
+        """
+        Constrains the bounds of the corners to the edges of the space
+        """
+        self.NW = (self.space.constrain_x(self.NW[X]),
+                   self.space.constrain_y(self.NW[Y]))
+        self.NE = (self.space.constrain_x(self.NE[X]),
+                   self.space.constrain_y(self.NE[Y]))
+        self.SW = (self.space.constrain_x(self.SW[X]),
+                   self.space.constrain_y(self.SW[Y]))
+        self.SE = (self.space.constrain_x(self.SE[X]),
+                   self.space.constrain_y(self.SE[Y]))
+
     def __str__(self):
         return self.name
 
     def __repr__(self):
-        s = "width: " + str(self.width)
+        s = "width: " + str(self.width) + " "
         s += "height: " + str(self.height) + "\n"
         s += "============" + "\n"
         s += "NW: " + str(self.NW) + "\n"
@@ -768,30 +888,6 @@ class Region():
             if (coord[Y] >= self.SW[Y]) and (coord[Y] < self.NE[Y]):
                 return True
         return False
-
-    def check_bounds(self):
-        old_NE = self.NE
-        old_SW = self.SW
-        old_SE = self.SE
-        self.NW = (self.space.constrain_x(self.NW[X]),
-                   self.space.constrain_y(self.NW[Y]))
-        self.NE = (self.space.constrain_x(self.NE[X]),
-                   self.space.constrain_y(self.NE[Y]))
-        self.SW = (self.space.constrain_x(self.SW[X]),
-                   self.space.constrain_y(self.SW[Y]))
-        self.SE = (self.space.constrain_x(self.SE[X]),
-                   self.space.constrain_y(self.SE[Y]))
-        if self.NE[X] != old_NE[X]:
-            self.NE = (self.NE[X] + 1, self.NE[Y])
-        if self.SW[Y] != old_SW[Y]:
-            self.SW = (self.SW[X], self.SW[Y] - 1)
-        if self.SE != old_SE:
-            if self.SE[X] != old_SE[X] and self.SE[Y] != old_SE[Y]:
-                self.SE = (self.SE[X] + 1, self.SE[Y] - 1)
-            elif self.SE[X] != old_SE[X]:
-                self.SE = (self.SE[X] + 1, self.SE[Y])
-            else:
-                self.SE = (self.SE[X], self.SE[Y] - 1)
 
     def create_sub_reg(self, space=None, NW=None, NE=None, SW=None,
                        SE=None, center=None, size=None,
@@ -858,6 +954,9 @@ class Region():
         self._load_agents_if_necc(exclude_self=exclude_self)
         return self._apply_pred_if_necc(pred)
 
+    def get_group(self):
+        return grp.Group(self.name, members=self.get_agents())
+
     def get_num_of_agents(self, exclude_self=False, pred=None):
         self._load_agents_if_necc(exclude_self=exclude_self)
         return len(self._apply_pred_if_necc(pred))
@@ -893,6 +992,9 @@ class Region():
 
 
 class CircularRegion(Region):
+    """
+    This is a subclass of Region.
+    """
     def __init__(self, space=None, center=None, radius=None, agents_move=True,
                  **kwargs):
         self.space = space
@@ -907,12 +1009,19 @@ class CircularRegion(Region):
             self.my_agents = self._load_agents()
 
     def check_out_bounds(self, coord):
+        """
+        Calls the parent classes out of bounds to see if the coordinate is
+        outside the space
+        """
         return out_of_bounds(coord[X], coord[Y], 0, 0, self.space.width,
                              self.space.height)
 
     def contains(self, coord):
+        """
+        Checks to see if the coord is in the CircularRegion
+        """
         if ((((coord[X] - self.center[X]) ** 2)
-                + ((coord[Y] - self.center[Y]) ** 2) < self.radius ** 2)
+             + ((coord[Y] - self.center[Y]) ** 2) < self.radius ** 2)
                 and not self.check_out_bounds(coord)):
             return True
         return False
@@ -938,7 +1047,7 @@ class CircularRegion(Region):
                 potential_agent = self.space.get_agent_at(conv_coord[X],
                                                           conv_coord[Y])
                 if ((conv_coord == list(self.center))
-                   and (exclude_self is True)):
+                        and (exclude_self is True)):
                     continue
                 else:
                     self.my_agents.append(potential_agent)
@@ -962,6 +1071,10 @@ class CircularRegion(Region):
 
 
 class CompositeRegion(Region):
+    """
+    Composite Region is a subclass of region
+    It represents a sub area of a larger region
+    """
 
     def __init__(self, region_set=None):
         if region_set is None:
@@ -970,12 +1083,18 @@ class CompositeRegion(Region):
             self.composite = region_set
 
     def contains(self, coord):
+        """
+        Checks to see if a coord is in a saved region
+        """
         for region in self.composite:
             if (region.contains(coord)):
                 return True
         return False
 
     def get_agents(self, exclude_self=False, pred=None):
+        """
+        Returns all the agents placed in all saved regions
+        """
         my_agents = []
         for region in self.composite:
             sub_my_agents = region.get_agents(exclude_self=False, pred=pred)
@@ -983,13 +1102,22 @@ class CompositeRegion(Region):
         return my_agents
 
     def exists_neighbor(self, exclude_self=False, pred=None):
+        """
+        Checks if there is a neighboring region
+        """
         for region in self.composite:
             if region.exists_neighbor(exclude_self=False, pred=pred):
                 return True
         return False
 
     def add_region(self, region):
+        """
+        Add a composite region to be saved
+        """
         self.composite.add(region)
 
     def remove_region(self, region):
+        """
+        Remove a composite region from the saved regions
+        """
         self.composite.remove(region)

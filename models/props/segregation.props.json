@@ -1,31 +1,31 @@
 {
   "grid_height": {
-    "val": 20,
+    "val": 40,
     "question": "What is the grid height?",
     "atype": "INT",
     "hival": 100,
     "lowval": 2
   },
   "grid_width": {
-    "val": 20,
+    "val": 40,
     "question": "What is the grid width?",
     "atype": "INT",
     "hival": 100,
     "lowval": 2
   },
-  "num_blue": {
-    "val": 70,
-    "question": "How many blue agents do you want?",
-    "atype": "INT",
-    "hival": 1000,
-    "lowval": 1
+  "dens_blue": {
+    "val":0.33, 
+    "question": "What density of blue agents do you want?",
+    "atype": "DBL",
+    "hival": 0.49,
+    "lowval": 0.1
   },
-  "num_red": {
-    "val": 70,
-    "question": "How many red agents do you want?",
-    "atype": "INT",
-    "hival": 1000,
-    "lowval": 1
+  "dens_red": {
+    "val": 0.33,
+    "question": "What density of red agents do you want",
+    "atype": "DBL",
+    "hival": 0.49,
+    "lowval": 0.1
   },
   "mean_tol": {
       "val": 0.4,

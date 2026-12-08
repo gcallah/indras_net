@@ -10,7 +10,8 @@ from lib.group import Group
 from lib.tests.test_agent import create_hardy, create_newton
 from lib.tests.test_agent import create_ramanujan, create_littlewood
 from lib.tests.test_agent import create_ramsey, create_leibniz
-from lib.tests.test_agent import exec_key, get_exec_key
+from APIServer import model_singleton
+import lib.model as mdl 
 
 N = "Newton"
 R = "Ramanujan"
@@ -32,26 +33,23 @@ def max_duration(agent, duration):
     return agent.duration <= duration
 
 
-def create_calcguys(exec_key, members):
-    return Group(CALC_GUYS, members=members, exec_key=exec_key)
+def create_calcguys(members):
+    return Group(CALC_GUYS, members=members)
 
 
-def create_cambguys(exec_key):
+def create_cambguys():
     return Group("Cambridge guys",
-                 members=[create_hardy(), create_ramanujan()],
-                 exec_key=exec_key)
+                 members=[create_hardy(), create_ramanujan()])
 
 
-def create_cambguys2(exec_key):
+def create_cambguys2():
     return Group("Other Cambridge guys",
-                 members=[create_littlewood(), create_ramsey()],
-                 exec_key=exec_key)
+                 members=[create_littlewood(), create_ramsey()])
 
 
-def create_mathgrp(exec_key, members):
+def create_mathgrp(members):
     return Group("Math groups",
-                 members=members,
-                 exec_key=exec_key)
+                 members=members)
 
 
 def create_mem_str(comp):
@@ -67,16 +65,16 @@ def print_mem_str(comp):
 
 class GroupTestCase(TestCase):
     def setUp(self):
-        self.exec_key = get_exec_key()
+        model_singleton.instance = mdl.Model()
         self.hardy = create_hardy()
         self.newton = create_newton()
-        self.calc = create_calcguys(self.exec_key, members=[self.newton, create_leibniz()])
-        self.camb = create_cambguys(self.exec_key)
-        self.mathgrp = create_mathgrp(self.exec_key, members=[self.calc,
+        self.calc = create_calcguys(members=[self.newton, create_leibniz()])
+        self.camb = create_cambguys()
+        self.mathgrp = create_mathgrp(members=[self.calc,
                                                               self.camb])
 
     def tearDown(self):
-        self.exec_key = None
+        model_singleton.instance = None
         self.hardy = None
         self.newton = None
         self.calc = None
@@ -92,7 +90,7 @@ class GroupTestCase(TestCase):
 
     def test_str(self):
         name = "Ramanujan"
-        c = Group(name, exec_key=self.exec_key)
+        c = Group(name)
         self.assertEqual(name, str(c))
 
     def test_repr(self):
@@ -118,28 +116,14 @@ class GroupTestCase(TestCase):
 
     def test_reversed(self):
         s = ""
-        for guy in reversed(self.calc):
-            s += guy
+        for name, agent in reversed(list(self.calc.members.items())):
+            s += name
         self.assertEqual(s, LN)
 
-    @skip("This test awaits the new registry.")
-    def test_mul(self):
-        self.camb += self.newton
-        math_inter = self.calc * self.camb
-        print_mem_str(math_inter)
-        self.assertEqual(create_mem_str(math_inter), N)
-
-    @skip("This test awaits the new registry.")
-    def test_imul(self):
-        self.assertEqual(create_mem_str(self.mathguys), NL + HR)
-        self.mathguys *= self.camb  # should drop out calc!
-        self.assertEqual(create_mem_str(self.mathguys), HR)
-
-    @skip("This test awaits the new registry.")
+    @skip("This test needs exec key.")
     def test_add(self):
-        self.assertEqual(create_mem_str(self.mathguys), NL + HR)
-        self.mathguys = self.calc + self.camb + create_cambguys2()
-        self.assertEqual(create_mem_str(self.mathguys), NL + HR + LR)
+        self.mathgrp = self.calc + self.camb + create_cambguys2()
+        self.assertEqual(create_mem_str(self.mathgrp), NL + HR + LR)
         # ensure we did not change original group:
         self.assertEqual(create_mem_str(self.calc), NL)
         # let's make sure set union does not dupe members:
@@ -165,7 +149,6 @@ class GroupTestCase(TestCase):
         (acts, moves) = self.mathgrp()
         self.assertEqual(acts, 3)  # hardy is passive!
 
-    @skip("This test awaits the new registry.")
     def test_subset(self):
         just_n = self.calc.subset(match_name, str(self.newton), name="Just Newton!")
         self.assertEqual(create_mem_str(just_n), N)
@@ -175,12 +158,25 @@ class GroupTestCase(TestCase):
     def test_rand_member(self):
         rand_guy = self.calc.rand_member()
         self.assertIsNotNone(rand_guy)
-        empty_set = Group("Empty", exec_key=self.exec_key)
+        self.assertIn(str(rand_guy), self.calc)
+        empty_set = Group("Empty")
         rand_guy = empty_set.rand_member()
         self.assertIsNone(rand_guy)
 
-    def test_magnitude(self):
-        pass
+    def test_rand_subset(self):
+        """
+        Test creating a random subset of a group.
+        """
+        subset_size = len(self.mathgrp) - 1
+        rand_set = self.mathgrp.rand_subset(subset_size)
+        # subset had better be a group
+        self.assertIsInstance(rand_set, Group)
+        # of the size we asked for:
+        self.assertEqual(len(rand_set), subset_size)
+        # it's members had better be members of the group:
+        for member in rand_set:
+            self.assertIn(member, self.mathgrp)
+        # we should also test bad requests
 
     def test_is_mbr_comp(self):
         self.assertTrue(self.mathgrp.is_mbr_comp(CALC_GUYS))
@@ -206,7 +202,7 @@ class GroupTestCase(TestCase):
         join(self.calc, self.hardy)
         self.assertEqual(create_mem_str(self.calc), NL + H)
 
-    @skip("switch() seems to work in models but not in test!")
+    @skip("switch() needs exec_key!")
     def test_switch_groups(self):
         """
         Test switching groups.

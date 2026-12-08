@@ -1,6 +1,12 @@
 -r requirements.txt
 jupyter
 flake8>=7
+flake8-functions
+mypy_extensions
 coverage>=7
 pytest>=8
 pytest-cov>=6
+PyGithub
+pyinstrument
+black
+pre-commit

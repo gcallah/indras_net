@@ -1,15 +1,14 @@
 """
 """
 import json
-import os
 from unittest import TestCase, main, skip
 
 from APIServer.props_api import get_props
 from APIServer.api_utils import ERROR
 
+
 BASIC_MODEL_ID = 0
 BAD_MODEL_ID = -999
-indra_dir = os.getenv("INDRA_HOME", "/home/indrasnet/indras_net")
 
 
 class TestPropsAPI(TestCase):
@@ -24,10 +23,10 @@ class TestPropsAPI(TestCase):
         See if props can be gotten!
         We will try both the error case and a good case.
         """
-        ret = get_props(BAD_MODEL_ID, "nonsense")
+        ret = get_props(BAD_MODEL_ID)
         print("Ret = ", ret)
         self.assertTrue(ERROR in ret)
-        ret = get_props(BASIC_MODEL_ID, indra_dir)
+        ret = get_props(BASIC_MODEL_ID)
         print("Ret = ", ret)
         self.assertTrue(ERROR not in ret)
 

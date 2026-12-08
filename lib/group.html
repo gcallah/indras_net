@@ -1,0 +1,282 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html><head><title>Python: module group</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+</head><body bgcolor="#f0f0f8">
+
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="heading">
+<tr bgcolor="#7799ee">
+<td valign=bottom>&nbsp;<br>
+<font color="#ffffff" face="helvetica, arial">&nbsp;<br><big><big><strong>group</strong></big></big></font></td
+><td align=right valign=bottom
+><font color="#ffffff" face="helvetica, arial"><a href=".">index</a><br><a href="file:/home/gcallah/TandonDevOps/IndraABM/lib/group.py">/home/gcallah/TandonDevOps/IndraABM/lib/group.py</a></font></td></tr></table>
+    <p><tt>This&nbsp;file&nbsp;defines&nbsp;a&nbsp;<a href="#Group">Group</a>,&nbsp;which&nbsp;is&nbsp;composed<br>
+of&nbsp;zero&nbsp;or&nbsp;more&nbsp;Agents&nbsp;(see&nbsp;agent.py).<br>
+(A&nbsp;group&nbsp;might&nbsp;have&nbsp;its&nbsp;membership&nbsp;reduced&nbsp;to&nbsp;zero!)</tt></p>
+<p>
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="section">
+<tr bgcolor="#aa55cc">
+<td colspan=3 valign=bottom>&nbsp;<br>
+<font color="#ffffff" face="helvetica, arial"><big><strong>Modules</strong></big></font></td></tr>
+    
+<tr><td bgcolor="#aa55cc"><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</tt></td><td>&nbsp;</td>
+<td width="100%"><table width="100%" summary="list"><tr><td width="25%" valign=top><a href="json.html">json</a><br>
+</td><td width="25%" valign=top></td><td width="25%" valign=top></td><td width="25%" valign=top></td></tr></table></td></tr></table><p>
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="section">
+<tr bgcolor="#ee77aa">
+<td colspan=3 valign=bottom>&nbsp;<br>
+<font color="#ffffff" face="helvetica, arial"><big><strong>Classes</strong></big></font></td></tr>
+    
+<tr><td bgcolor="#ee77aa"><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</tt></td><td>&nbsp;</td>
+<td width="100%"><dl>
+<dt><font face="helvetica, arial"><a href="builtins.html#object">builtins.object</a>
+</font></dt><dd>
+<dl>
+<dt><font face="helvetica, arial"><a href="group.html#Members">Members</a>
+</font></dt></dl>
+</dd>
+<dt><font face="helvetica, arial"><a href="lib.agent.html#Agent">lib.agent.Agent</a>(<a href="builtins.html#object">builtins.object</a>)
+</font></dt><dd>
+<dl>
+<dt><font face="helvetica, arial"><a href="group.html#Group">Group</a>
+</font></dt></dl>
+</dd>
+</dl>
+ <p>
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="section">
+<tr bgcolor="#ffc8d8">
+<td colspan=3 valign=bottom>&nbsp;<br>
+<font color="#000000" face="helvetica, arial"><a name="Group">class <strong>Group</strong></a>(<a href="lib.agent.html#Agent">lib.agent.Agent</a>)</font></td></tr>
+    
+<tr bgcolor="#ffc8d8"><td rowspan=2><tt>&nbsp;&nbsp;&nbsp;</tt></td>
+<td colspan=2><tt><a href="#Group">Group</a>(name,&nbsp;attrs=None,&nbsp;members=None,&nbsp;action=None,&nbsp;mbr_creator=None,&nbsp;mbr_action=None,&nbsp;color=None,&nbsp;num_mbrs=None,&nbsp;serial_obj=None,&nbsp;exec_key=None,&nbsp;**kwargs)<br>
+&nbsp;<br>
+This&nbsp;is&nbsp;the&nbsp;base&nbsp;class&nbsp;of&nbsp;all&nbsp;collections<br>
+of&nbsp;entities.&nbsp;It&nbsp;itself&nbsp;is&nbsp;an&nbsp;agent.<br>
+Args:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;attrs:&nbsp;a&nbsp;dictionary&nbsp;of&nbsp;group&nbsp;properties<br>
+&nbsp;&nbsp;&nbsp;&nbsp;members:&nbsp;a&nbsp;list&nbsp;of&nbsp;members,&nbsp;that&nbsp;will&nbsp;be&nbsp;turned<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;into&nbsp;a&nbsp;dictionary<br>
+&nbsp;&nbsp;&nbsp;&nbsp;mbr_creator:&nbsp;a&nbsp;function&nbsp;to&nbsp;create&nbsp;members<br>
+&nbsp;&nbsp;&nbsp;&nbsp;num_mbrs:&nbsp;how&nbsp;many&nbsp;members&nbsp;to&nbsp;create<br>&nbsp;</tt></td></tr>
+<tr><td>&nbsp;</td>
+<td width="100%"><dl><dt>Method resolution order:</dt>
+<dd><a href="group.html#Group">Group</a></dd>
+<dd><a href="lib.agent.html#Agent">lib.agent.Agent</a></dd>
+<dd><a href="builtins.html#object">builtins.object</a></dd>
+</dl>
+<hr>
+Methods defined here:<br>
+<dl><dt><a name="Group-__add__"><strong>__add__</strong></a>(self, other)</dt><dd><tt>This&nbsp;implements&nbsp;set&nbsp;union&nbsp;and&nbsp;returns<br>
+a&nbsp;new&nbsp;<a href="#Group">Group</a>&nbsp;that&nbsp;is&nbsp;self&nbsp;union&nbsp;other.<br>
+If&nbsp;other&nbsp;is&nbsp;an&nbsp;atomic&nbsp;agent,&nbsp;just&nbsp;add&nbsp;it&nbsp;to<br>
+this&nbsp;group.</tt></dd></dl>
+
+<dl><dt><a name="Group-__call__"><strong>__call__</strong></a>(self, **kwargs)</dt><dd><tt>Call&nbsp;the&nbsp;members'&nbsp;functions,&nbsp;and&nbsp;the&nbsp;group's<br>
+action&nbsp;func&nbsp;if&nbsp;it&nbsp;has&nbsp;one.<br>
+This&nbsp;should&nbsp;return&nbsp;the&nbsp;total&nbsp;of&nbsp;all<br>
+agents&nbsp;who&nbsp;acted&nbsp;in&nbsp;a&nbsp;particular&nbsp;call.</tt></dd></dl>
+
+<dl><dt><a name="Group-__contains__"><strong>__contains__</strong></a>(self, item)</dt><dd><tt>A&nbsp;test&nbsp;whether&nbsp;item&nbsp;is&nbsp;a&nbsp;member&nbsp;of&nbsp;this&nbsp;set.</tt></dd></dl>
+
+<dl><dt><a name="Group-__delitem__"><strong>__delitem__</strong></a>(self, key)</dt><dd><tt>This&nbsp;will&nbsp;delete&nbsp;a&nbsp;member&nbsp;from&nbsp;this&nbsp;group.</tt></dd></dl>
+
+<dl><dt><a name="Group-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><tt>Return&nbsp;self==value.</tt></dd></dl>
+
+<dl><dt><a name="Group-__getitem__"><strong>__getitem__</strong></a>(self, key)</dt><dd><tt>We&nbsp;are&nbsp;going&nbsp;to&nbsp;return&nbsp;the&nbsp;'key'&nbsp;member<br>
+of&nbsp;our&nbsp;member&nbsp;dictionary.</tt></dd></dl>
+
+<dl><dt><a name="Group-__iadd__"><strong>__iadd__</strong></a>(self, other)</dt><dd><tt>Add&nbsp;other&nbsp;to&nbsp;set&nbsp;self.<br>
+If&nbsp;other&nbsp;is&nbsp;a&nbsp;group,&nbsp;add&nbsp;all&nbsp;its&nbsp;members.<br>
+If&nbsp;other&nbsp;is&nbsp;an&nbsp;atom,&nbsp;add&nbsp;it.</tt></dd></dl>
+
+<dl><dt><a name="Group-__init__"><strong>__init__</strong></a>(self, name, attrs=None, members=None, action=None, mbr_creator=None, mbr_action=None, color=None, num_mbrs=None, serial_obj=None, exec_key=None, **kwargs)</dt><dd><tt>Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</tt></dd></dl>
+
+<dl><dt><a name="Group-__iter__"><strong>__iter__</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-__len__"><strong>__len__</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><tt>Return&nbsp;repr(self).</tt></dd></dl>
+
+<dl><dt><a name="Group-__reversed__"><strong>__reversed__</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-__setitem__"><strong>__setitem__</strong></a>(self, key, member)</dt><dd><tt>In&nbsp;contrast&nbsp;to&nbsp;agent,&nbsp;which&nbsp;sets&nbsp;a&nbsp;val<br>
+for&nbsp;setitem,&nbsp;for&nbsp;groups,&nbsp;we&nbsp;are&nbsp;going&nbsp;to&nbsp;set<br>
+the&nbsp;'key'&nbsp;member.</tt></dd></dl>
+
+<dl><dt><a name="Group-__sub__"><strong>__sub__</strong></a>(self, other)</dt><dd><tt>This&nbsp;implements&nbsp;set&nbsp;difference.</tt></dd></dl>
+
+<dl><dt><a name="Group-add_member"><strong>add_member</strong></a>(self, member)</dt><dd><tt>Should&nbsp;be&nbsp;called&nbsp;by&nbsp;join()</tt></dd></dl>
+
+<dl><dt><a name="Group-del_member"><strong>del_member</strong></a>(self, member)</dt><dd><tt>Should&nbsp;be&nbsp;called&nbsp;by&nbsp;split()</tt></dd></dl>
+
+<dl><dt><a name="Group-from_json"><strong>from_json</strong></a>(self, serial_obj)</dt><dd><tt>Turn&nbsp;a&nbsp;serilaized&nbsp;JSON&nbsp;stream&nbsp;back&nbsp;into&nbsp;a&nbsp;group:</tt></dd></dl>
+
+<dl><dt><a name="Group-get_color"><strong>get_color</strong></a>(self)</dt><dd><tt>Return&nbsp;this&nbsp;group's&nbsp;display&nbsp;color.</tt></dd></dl>
+
+<dl><dt><a name="Group-get_marker"><strong>get_marker</strong></a>(self)</dt><dd><tt>Return&nbsp;this&nbsp;group's&nbsp;display&nbsp;marker.</tt></dd></dl>
+
+<dl><dt><a name="Group-get_members"><strong>get_members</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-has_color"><strong>has_color</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-is_active"><strong>is_active</strong></a>(self)</dt><dd><tt>For&nbsp;now,&nbsp;groups&nbsp;just&nbsp;stay&nbsp;active.<br>
+We&nbsp;might&nbsp;want&nbsp;to&nbsp;revisit&nbsp;later&nbsp;the&nbsp;question<br>
+of&nbsp;whether&nbsp;a&nbsp;group&nbsp;with&nbsp;all&nbsp;inactive&nbsp;members<br>
+should&nbsp;be&nbsp;inactivated.</tt></dd></dl>
+
+<dl><dt><a name="Group-is_mbr_comp"><strong>is_mbr_comp</strong></a>(self, mbr)</dt></dl>
+
+<dl><dt><a name="Group-ismember"><strong>ismember</strong></a>(self, agent)</dt></dl>
+
+<dl><dt><a name="Group-pop_count"><strong>pop_count</strong></a>(self, mbr)</dt></dl>
+
+<dl><dt><a name="Group-rand_member"><strong>rand_member</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-rand_subset"><strong>rand_subset</strong></a>(self, n, name='rand_subset', exec_key=None)</dt><dd><tt>Choose&nbsp;a&nbsp;random&nbsp;subset&nbsp;of&nbsp;N&nbsp;members&nbsp;from&nbsp;this&nbsp;group.</tt></dd></dl>
+
+<dl><dt><a name="Group-restore"><strong>restore</strong></a>(self, serial_obj)</dt><dd><tt>Here&nbsp;we&nbsp;restore&nbsp;a&nbsp;group&nbsp;from&nbsp;a&nbsp;serialized&nbsp;<a href="builtins.html#object">object</a>.</tt></dd></dl>
+
+<dl><dt><a name="Group-subset"><strong>subset</strong></a>(self, predicate, *args, name=None, exec_key=None)</dt></dl>
+
+<dl><dt><a name="Group-to_json"><strong>to_json</strong></a>(self)</dt><dd><tt>Here&nbsp;we&nbsp;turn&nbsp;a&nbsp;group&nbsp;into&nbsp;a&nbsp;serialized&nbsp;<a href="builtins.html#object">object</a>.</tt></dd></dl>
+
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+<hr>
+Methods inherited from <a href="lib.agent.html#Agent">lib.agent.Agent</a>:<br>
+<dl><dt><a name="Group-__str__"><strong>__str__</strong></a>(self)</dt><dd><tt>Return&nbsp;str(self).</tt></dd></dl>
+
+<dl><dt><a name="Group-add_group"><strong>add_group</strong></a>(self, group)</dt></dl>
+
+<dl><dt><a name="Group-check_null_pos"><strong>check_null_pos</strong></a>(fn)</dt><dd><tt>Should&nbsp;be&nbsp;used&nbsp;to&nbsp;decorate&nbsp;any&nbsp;function&nbsp;that&nbsp;uses&nbsp;pos[X]&nbsp;or&nbsp;pos[Y]</tt></dd></dl>
+
+<dl><dt><a name="Group-del_group"><strong>del_group</strong></a>(self, group)</dt></dl>
+
+<dl><dt><a name="Group-die"><strong>die</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-get"><strong>get</strong></a>(self, key, default=None)</dt><dd><tt>This&nbsp;is&nbsp;a&nbsp;call&nbsp;to&nbsp;<a href="#Group-get_attr">get_attr</a>()&nbsp;to&nbsp;not&nbsp;break&nbsp;existing&nbsp;code<br>
+that&nbsp;calls&nbsp;<a href="#Group-get">get</a>().</tt></dd></dl>
+
+<dl><dt><a name="Group-get_attr"><strong>get_attr</strong></a>(self, key, default=None)</dt></dl>
+
+<dl><dt><a name="Group-get_pos"><strong>get_pos</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-get_x"><strong>get_x</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-get_y"><strong>get_y</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-group_name"><strong>group_name</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-is_located"><strong>is_located</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-move"><strong>move</strong></a>(self, max_move=None, angle=None)</dt><dd><tt>Move&nbsp;this&nbsp;agent&nbsp;to&nbsp;a&nbsp;random&nbsp;pos&nbsp;within&nbsp;max_move<br>
+of&nbsp;its&nbsp;current&nbsp;pos.</tt></dd></dl>
+
+<dl><dt><a name="Group-prim_group_nm"><strong>prim_group_nm</strong></a>(self)</dt><dd><tt>prim_group&nbsp;is&nbsp;just&nbsp;a&nbsp;name,&nbsp;but&nbsp;we&nbsp;don't&nbsp;want&nbsp;models<br>
+going&nbsp;straight&nbsp;at&nbsp;it!</tt></dd></dl>
+
+<dl><dt><a name="Group-primary_group"><strong>primary_group</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Group-set_attr"><strong>set_attr</strong></a>(self, key, val)</dt></dl>
+
+<dl><dt><a name="Group-set_pos"><strong>set_pos</strong></a>(self, x, y)</dt></dl>
+
+<dl><dt><a name="Group-set_prim_group"><strong>set_prim_group</strong></a>(self, group)</dt><dd><tt>We&nbsp;want&nbsp;this&nbsp;to&nbsp;store&nbsp;the&nbsp;name&nbsp;of&nbsp;the&nbsp;group.<br>
+The&nbsp;str()&nbsp;of&nbsp;the&nbsp;group&nbsp;is&nbsp;its&nbsp;name.<br>
+The&nbsp;str()&nbsp;of&nbsp;the&nbsp;name&nbsp;is&nbsp;itself.<br>
+If&nbsp;we&nbsp;are&nbsp;passed&nbsp;None,&nbsp;set&nbsp;to&nbsp;blank.</tt></dd></dl>
+
+<dl><dt><a name="Group-switch_groups"><strong>switch_groups</strong></a>(self, g1, g2)</dt></dl>
+
+<hr>
+Data descriptors inherited from <a href="lib.agent.html#Agent">lib.agent.Agent</a>:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><tt>dictionary&nbsp;for&nbsp;instance&nbsp;variables&nbsp;(if&nbsp;defined)</tt></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><tt>list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object&nbsp;(if&nbsp;defined)</tt></dd>
+</dl>
+</td></tr></table> <p>
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="section">
+<tr bgcolor="#ffc8d8">
+<td colspan=3 valign=bottom>&nbsp;<br>
+<font color="#000000" face="helvetica, arial"><a name="Members">class <strong>Members</strong></a>(<a href="builtins.html#object">builtins.object</a>)</font></td></tr>
+    
+<tr bgcolor="#ffc8d8"><td rowspan=2><tt>&nbsp;&nbsp;&nbsp;</tt></td>
+<td colspan=2><tt><a href="#Members">Members</a>(serial_mbrs=None)<br>
+&nbsp;<br>
+group.members&nbsp;was&nbsp;once&nbsp;simply&nbsp;a&nbsp;dictionary;&nbsp;now&nbsp;we&nbsp;are&nbsp;going&nbsp;to&nbsp;wrap&nbsp;the<br>
+dict&nbsp;in&nbsp;a&nbsp;class&nbsp;so&nbsp;we&nbsp;can&nbsp;give&nbsp;it&nbsp;the&nbsp;same&nbsp;color&nbsp;interface&nbsp;as&nbsp;pop&nbsp;hist.<br>&nbsp;</tt></td></tr>
+<tr><td>&nbsp;</td>
+<td width="100%">Methods defined here:<br>
+<dl><dt><a name="Members-__contains__"><strong>__contains__</strong></a>(self, item)</dt><dd><tt>A&nbsp;test&nbsp;whether&nbsp;item&nbsp;is&nbsp;a&nbsp;member&nbsp;of&nbsp;this&nbsp;set.</tt></dd></dl>
+
+<dl><dt><a name="Members-__delitem__"><strong>__delitem__</strong></a>(self, key)</dt><dd><tt>This&nbsp;will&nbsp;delete&nbsp;a&nbsp;member&nbsp;from&nbsp;this&nbsp;group.</tt></dd></dl>
+
+<dl><dt><a name="Members-__eq__"><strong>__eq__</strong></a>(self, other)</dt><dd><tt>Return&nbsp;self==value.</tt></dd></dl>
+
+<dl><dt><a name="Members-__getitem__"><strong>__getitem__</strong></a>(self, key)</dt><dd><tt>We&nbsp;are&nbsp;going&nbsp;to&nbsp;return&nbsp;the&nbsp;'key'&nbsp;member<br>
+of&nbsp;our&nbsp;member&nbsp;dictionary.</tt></dd></dl>
+
+<dl><dt><a name="Members-__init__"><strong>__init__</strong></a>(self, serial_mbrs=None)</dt><dd><tt>Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</tt></dd></dl>
+
+<dl><dt><a name="Members-__iter__"><strong>__iter__</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Members-__len__"><strong>__len__</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Members-__repr__"><strong>__repr__</strong></a>(self)</dt><dd><tt>Return&nbsp;repr(self).</tt></dd></dl>
+
+<dl><dt><a name="Members-__reversed__"><strong>__reversed__</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Members-__setitem__"><strong>__setitem__</strong></a>(self, key, member)</dt><dd><tt>In&nbsp;contrast&nbsp;to&nbsp;agent,&nbsp;which&nbsp;sets&nbsp;a&nbsp;val<br>
+for&nbsp;setitem,&nbsp;for&nbsp;groups,&nbsp;we&nbsp;are&nbsp;going&nbsp;to&nbsp;set<br>
+the&nbsp;'key'&nbsp;member.</tt></dd></dl>
+
+<dl><dt><a name="Members-from_json"><strong>from_json</strong></a>(self, serial_mbrs)</dt></dl>
+
+<dl><dt><a name="Members-get_color"><strong>get_color</strong></a>(self, name)</dt><dd><tt>See&nbsp;if&nbsp;a&nbsp;pop&nbsp;has&nbsp;a&nbsp;specific&nbsp;color.</tt></dd></dl>
+
+<dl><dt><a name="Members-has_color"><strong>has_color</strong></a>(self, name)</dt><dd><tt>See&nbsp;if&nbsp;a&nbsp;pop&nbsp;has&nbsp;a&nbsp;specific&nbsp;color.</tt></dd></dl>
+
+<dl><dt><a name="Members-items"><strong>items</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Members-keys"><strong>keys</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Members-to_json"><strong>to_json</strong></a>(self)</dt></dl>
+
+<dl><dt><a name="Members-update"><strong>update</strong></a>(self, other)</dt><dd><tt>Implements&nbsp;set&nbsp;union&nbsp;of&nbsp;members.</tt></dd></dl>
+
+<dl><dt><a name="Members-values"><strong>values</strong></a>(self)</dt></dl>
+
+<hr>
+Data descriptors defined here:<br>
+<dl><dt><strong>__dict__</strong></dt>
+<dd><tt>dictionary&nbsp;for&nbsp;instance&nbsp;variables&nbsp;(if&nbsp;defined)</tt></dd>
+</dl>
+<dl><dt><strong>__weakref__</strong></dt>
+<dd><tt>list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object&nbsp;(if&nbsp;defined)</tt></dd>
+</dl>
+<hr>
+Data and other attributes defined here:<br>
+<dl><dt><strong>__hash__</strong> = None</dl>
+
+</td></tr></table></td></tr></table><p>
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="section">
+<tr bgcolor="#eeaa77">
+<td colspan=3 valign=bottom>&nbsp;<br>
+<font color="#ffffff" face="helvetica, arial"><big><strong>Functions</strong></big></font></td></tr>
+    
+<tr><td bgcolor="#eeaa77"><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</tt></td><td>&nbsp;</td>
+<td width="100%"><dl><dt><a name="-grp_from_nm_mbrs"><strong>grp_from_nm_mbrs</strong></a>(nm, mbrs, exec_key=None)</dt></dl>
+</td></tr></table><p>
+<table width="100%" cellspacing=0 cellpadding=2 border=0 summary="section">
+<tr bgcolor="#55aa55">
+<td colspan=3 valign=bottom>&nbsp;<br>
+<font color="#ffffff" face="helvetica, arial"><big><strong>Data</strong></big></font></td></tr>
+    
+<tr><td bgcolor="#55aa55"><tt>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</tt></td><td>&nbsp;</td>
+<td width="100%"><strong>DEBUG</strong> = &lt;lib.utils.Debug object&gt;<br>
+<strong>INF</strong> = 9223372036854775807</td></tr></table>
+</body></html>

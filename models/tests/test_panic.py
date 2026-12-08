@@ -2,25 +2,20 @@
 This is the test suite for panic.py.
 """
 
-from unittest import TestCase, skip  # , main
-from lib.agent import DONT_MOVE
-from lib.agent import Agent
-from models.panic import Panic, main, MODEL_NAME, panic_grps, agent_action
+from unittest import TestCase  # , main
+from models.panic import Panic, main, MODEL_NAME, panic_grps
 
 
 class PanicTestCase(TestCase):
     def setUp(self):
-        self.panic = Panic(MODEL_NAME, grp_struct=panic_grps, random_placing=False)
-        self.calm_agent = Agent(name="calm",
-                                     exec_key=self.panic.exec_key)
-        self.panic_agent = Agent(name="panic",
-                                     exec_key=self.panic.exec_key)
+        import lib.space as spc
+        spc.region_dict = {}
+        self.panic = Panic(
+            MODEL_NAME, grp_struct=panic_grps, random_placing=False
+        )
 
     def tearDown(self):
         self.panic = None
-
-    def test_agent_action(self):
-        self.assertEqual(DONT_MOVE, agent_action(self.calm_agent))
 
     def test_run(self):
         """

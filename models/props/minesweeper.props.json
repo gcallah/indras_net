@@ -1,0 +1,27 @@
+{
+  "grid_height": {
+    "val": 20,
+    "question": "What is the grid height?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 4
+  },
+  "grid_width": {
+    "val": 20,
+    "question": "What is the grid width?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 4
+  },
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  },
+  "pct_bomb": {
+    "val": 10,
+    "question": "What is the percentage of bombs",
+    "atype": "INT",
+    "hival": 50,
+    "lowval": 10
+  }
+}

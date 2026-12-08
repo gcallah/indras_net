@@ -3,14 +3,13 @@ El Farol Bar model: a famous model from the Santa Fe Institute.
 """
 
 import random
-from lib.agent import MOVE, Agent
-from lib.display_methods import RED, BLUE
-from lib.model import Model, NUM_MBRS, MBR_ACTION
-from lib.model import COLOR, MBR_CREATOR
-from registry.registry import get_model
-from lib.utils import Debug
 
-DEBUG = Debug()
+import lib.actions as acts
+import lib.model as mdl
+
+DEBUG = acts.DEBUG
+
+Agent = acts.Agent
 
 AT_HOME = "At home"
 AT_BAR = "At bar"
@@ -25,7 +24,6 @@ HALF_FULL = .5
 OPT_OCUPANCY = 0.6
 MEMORY = 'memory'
 DEF_MEM_CAPACITY = 7  # Must be an integer
-mem_capacity = DEF_MEM_CAPACITY
 
 
 def get_decision(agent):
@@ -71,7 +69,7 @@ def memory_check(agent):
     return percent_full
 
 
-def drinker_action(agent, **kwargs):
+def drinker_action(agent):
     """
     To go or not to go, that is the question.
     The decision is based on the agent's memory of how crowded the
@@ -80,26 +78,25 @@ def drinker_action(agent, **kwargs):
     if DEBUG.debug:
         print("Alcoholic {} is located at {}".format(agent.name,
                                                      agent.get_pos()))
-    bar = get_model(agent.exec_key)
     percent_full = memory_check(agent)
     # agent motivation is inverse agent's memory of percentage full
     agent[MOTIV] = 1 - percent_full
     going = get_decision(agent)
     if agent.group_name() == AT_HOME:
         if going:
-            bar.add_switch(str(agent), AT_HOME, AT_BAR)
+            acts.add_switch(agent, old_group=AT_HOME, new_group=AT_BAR)
     else:
         if not going:
-            bar.add_switch(str(agent), AT_BAR, AT_HOME)
+            acts.add_switch(agent, old_group=AT_BAR, new_group=AT_HOME)
         # Updating the agent's memory for last night.
         # There might be a better place to do this.
         # doing it here has a one day lag.
-        population = sum([len(group.members) for group in bar.groups])
-        attendance = bar.env.pop_hist.pops[AT_BAR]
-        last_att_perc = attendance[-1]/population
+        population = DEF_AT_HOME + DEF_AT_BAR
+        attendance = acts.get_even().pop_hist.pops[AT_BAR]
+        last_att_perc = attendance[-1] / population
         agent[MEMORY].pop(0)
         agent[MEMORY].append(last_att_perc)
-    return MOVE
+    return acts.MOVE
 
 
 def create_drinker(name, i, exec_key=None, action=drinker_action):
@@ -107,7 +104,8 @@ def create_drinker(name, i, exec_key=None, action=drinker_action):
     Create a drinker, who starts with a random motivation.
     """
     rand_motive = random.random()
-    recent_crowds = [HALF_FULL]*mem_capacity
+    recent_crowds = [HALF_FULL] * acts.get_prop(MEMORY,
+                                                DEF_MEM_CAPACITY)
     return Agent(name + str(i),
                  attrs={MOTIV: rand_motive, MEMORY: recent_crowds},
                  action=action, exec_key=exec_key)
@@ -115,43 +113,41 @@ def create_drinker(name, i, exec_key=None, action=drinker_action):
 
 el_farol_grps = {
     AT_HOME: {
-        MBR_CREATOR: create_drinker,
-        MBR_ACTION: drinker_action,
-        NUM_MBRS: DEF_AT_HOME,
-        COLOR: BLUE
+        mdl.MBR_CREATOR: create_drinker,
+        mdl.MBR_ACTION: drinker_action,
+        mdl.NUM_MBRS: DEF_AT_HOME,
+        mdl.COLOR: acts.BLUE
     },
     AT_BAR: {
-        MBR_CREATOR: create_drinker,
-        MBR_ACTION: drinker_action,
-        NUM_MBRS: DEF_AT_BAR,
-        COLOR: RED
+        mdl.MBR_CREATOR: create_drinker,
+        mdl.MBR_ACTION: drinker_action,
+        mdl.NUM_MBRS: DEF_AT_BAR,
+        mdl.COLOR: acts.RED
     },
 }
 
 
-class ElFarol(Model):
+class ElFarol(mdl.Model):
     """
     The El Farol bar: a great place to be, unless everyone else goes there
     also!
     """
+    def handle_props(self, props):
+        super().handle_props(props)
+        num_mbrs = self.get_prop("population")
+        at_bar = num_mbrs // 2
+        at_home = num_mbrs - at_bar
+        el_farol_grps[AT_BAR]["num_mbrs"] = at_bar
+        el_farol_grps[AT_HOME]["num_mbrs"] = at_home
 
 
 def create_model(serial_obj=None, props=None):
     """
     `create_model()` exists for the sake of the API server:
     """
-    global mem_capacity
     if serial_obj is not None:
         return ElFarol(serial_obj=serial_obj)
     elif props is not None:
-        num_mbrs = props["population"]['val']
-        at_bar = num_mbrs // 2
-        at_home = num_mbrs - at_bar
-        el_farol_grps[AT_BAR]["num_mbrs"] = at_bar
-        el_farol_grps[AT_HOME]["num_mbrs"] = at_home
-        mem_capacity = DEF_MEM_CAPACITY
-        if props['memory'] is not None and props['memory']['val'] is not None:
-            mem_capacity = props['memory']['val']
         return ElFarol(MODEL_NAME, grp_struct=el_farol_grps, props=props)
     else:
         return ElFarol(MODEL_NAME, grp_struct=el_farol_grps)

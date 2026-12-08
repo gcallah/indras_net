@@ -2,53 +2,99 @@
 This is the Adam Smith fashion model.
 """
 
-# from lib.agent import MOVE
-from lib.display_methods import BLUE, DARKRED, NAVY, RED
-from lib.model import COLOR, MBR_ACTION, NUM_MBRS, NUM_MBRS_PROP, Model
-from lib.utils import Debug
-from registry.registry import get_agent
+import math
+import numpy as np
 from operator import gt, lt
 
-# from lib.space import in_hood
-# from lib.agent import ratio_to_sin
+import lib.actions as acts
+import lib.model as mdl
 
-DEBUG = Debug()
+Agent = acts.Agent
+
+NEUTRAL = acts.NEUTRAL
 
 MODEL_NAME = "fashion"
 DEF_NUM_TSETTERS = 5
 DEF_NUM_FOLLOWERS = 55
 
+FOLLOWER_PRENM = "follower"
+TSETTER_PRENM = "tsetter"
+
 HOOD_SIZE = 4
+
+ENV_WEIGHT = 0.6
+weightings = [1.0, ENV_WEIGHT]
+
+
+BLUE_SIN = 0.0
+RED_SIN = 1.0
+
+COLOR_PREF = "color_pref"
+DISPLAY_COLOR = "display_color"
+
+TOO_SMALL = 0.01
+BIG_ENOUGH = 0.03
 
 RED_FOLLOWERS = "Red Followers"
 BLUE_FOLLOWERS = "Blue Followers"
 RED_TSETTERS = "Red Trendsetters"
 BLUE_TSETTERS = "Blue Trendsetters"
 
+OPP_GROUP = "opp_group"
 
-def common_action(agent, others_red, others_blue, op1, op2, **kwargs):
+opp_group = {
+    RED_TSETTERS: BLUE_TSETTERS,
+    BLUE_TSETTERS: RED_TSETTERS,
+    RED_FOLLOWERS: BLUE_FOLLOWERS,
+    BLUE_FOLLOWERS: RED_FOLLOWERS,
+}
+
+
+def new_color_pref(old_pref, env_color):
     """
-    Common action for both followers and trend setters
+    Calculate new color pref with the formula below:
+    new_color = sin(avg(asin(old_pref) + asin(env_color)))
     """
-    if DEBUG.debug:
-        print("Agent", str(agent), "is acting.")
+    me = math.asin(old_pref)
+    env = math.asin(env_color)
+    avg = np.average([me, env], weights=weightings)
+    new_color = math.sin(avg)
+    return new_color
 
-    # others_red.subset(in_hood, agent, HOOD_SIZE, name=agent.name)
 
-    # num_others_red = len(others_red.subset(in_hood, agent, HOOD_SIZE))
-    # num_others_blue = len(others_blue.subset(in_hood, agent, HOOD_SIZE))
-    # total_others = num_others_red + num_others_blue
-    # if total_others <= 0:
-    #     return False
+def dont_like_things(my_color, my_pref, op1, op2):
+    # we're going to add a small value to NEUTRAL so we sit on fence
+    # op1 and op2 should be greater than or less than comparisons
+    if my_color == RED_SIN:
+        return op1(my_pref, (NEUTRAL - TOO_SMALL))
+    else:
+        return op2(my_pref, (NEUTRAL + TOO_SMALL))
 
-    # env_color = ratio_to_sin(num_others_red / total_others)
 
-    # agent[COLOR_PREF] = new_color_pref(agent[COLOR_PREF], env_color)
-    # if env_unfavorable(agent[DISPLAY_COLOR], agent[COLOR_PREF], op1, op2):
-    #     change_color(agent, get_env(execution_key=execution_key), opp_group)
-    #     return True
-    # else:
-    #     return False
+def change_color(agent, opp_group):
+    """
+    change agent's DISPLAY_COLOR to its opposite color
+    """
+    agent.set_attr(DISPLAY_COLOR, not agent.get_attr(DISPLAY_COLOR))
+    acts.add_switch(agent, old_group=agent.prim_group_nm(),
+                    new_group=opp_group[agent.prim_group_nm()])
+
+
+def common_action(agent, others_red, others_blue, op1, op2):
+    """
+    Common action for both followers and trend setters, different only based on
+    what op1 and op2 are.
+    """
+    num_others_red = len(others_red.subset(acts.in_hood, agent, HOOD_SIZE))
+    num_others_blue = len(others_blue.subset(acts.in_hood, agent, HOOD_SIZE))
+    total_others = num_others_red + num_others_blue
+    if total_others > 0:
+        env_color = acts.ratio_to_sin(num_others_red / total_others)
+
+        agent[COLOR_PREF] = new_color_pref(agent[COLOR_PREF], env_color)
+        if dont_like_things(agent[DISPLAY_COLOR], agent[COLOR_PREF], op1, op2):
+            change_color(agent, opp_group)
+    return acts.MOVE  # the fashion agents always keep moving!
 
 
 def follower_action(agent, **kwargs):
@@ -57,8 +103,8 @@ def follower_action(agent, **kwargs):
     """
     return common_action(
         agent,
-        get_agent(RED_TSETTERS, agent.exec_key),
-        get_agent(BLUE_TSETTERS, agent.exec_key),
+        acts.get_group(RED_TSETTERS),
+        acts.get_group(BLUE_TSETTERS),
         lt,
         gt,
         **kwargs
@@ -71,54 +117,76 @@ def tsetter_action(agent, **kwargs):
     """
     return common_action(
         agent,
-        get_agent(RED_FOLLOWERS, agent.exec_key),
-        get_agent(BLUE_FOLLOWERS, agent.exec_key),
-        lt,
+        acts.get_group(RED_FOLLOWERS),
+        acts.get_group(BLUE_FOLLOWERS),
         gt,
-        **kwargs
-    )
+        lt,
+        **kwargs)
+
+
+def create_tsetter(name, i, props=None, color=RED_SIN, action=None,
+                   exec_key=0):
+    """
+    Create a trendsetter: all RED to start.
+    """
+    return Agent(TSETTER_PRENM + str(i),
+                 action=action,
+                 exec_key=exec_key,
+                 attrs={COLOR_PREF: color,
+                        DISPLAY_COLOR: color})
+
+
+def create_follower(name, i, props=None, color=BLUE_SIN, action=None,
+                    exec_key=0):
+    """
+    Create a follower: all BLUE to start.
+    """
+    return Agent(FOLLOWER_PRENM + str(i),
+                 action=action,
+                 exec_key=exec_key,
+                 attrs={COLOR_PREF: color,
+                        DISPLAY_COLOR: color})
 
 
 fashion_grps = {
     BLUE_TSETTERS: {
-        MBR_ACTION: tsetter_action,
-        NUM_MBRS: DEF_NUM_TSETTERS,
-        NUM_MBRS_PROP: "num_tsetters",
-        COLOR: NAVY,
+        mdl.MBR_CREATOR: create_tsetter,
+        mdl.MBR_ACTION: tsetter_action,
+        mdl.NUM_MBRS: 0,
+        mdl.COLOR: acts.NAVY,
     },
     RED_TSETTERS: {
-        MBR_ACTION: tsetter_action,
-        NUM_MBRS: DEF_NUM_TSETTERS,
-        NUM_MBRS_PROP: "num_tsetters",
-        COLOR: DARKRED,
+        mdl.MBR_CREATOR: create_tsetter,
+        mdl.MBR_ACTION: tsetter_action,
+        mdl.NUM_MBRS: DEF_NUM_TSETTERS,
+        mdl.NUM_MBRS_PROP: "num_tsetters",
+        mdl.COLOR: acts.DARKRED,
     },
     BLUE_FOLLOWERS: {
-        MBR_ACTION: follower_action,
-        NUM_MBRS: DEF_NUM_FOLLOWERS,
-        NUM_MBRS_PROP: "num_followers",
-        COLOR: BLUE,
+        mdl.MBR_CREATOR: create_follower,
+        mdl.MBR_ACTION: follower_action,
+        mdl.NUM_MBRS: DEF_NUM_FOLLOWERS,
+        mdl.NUM_MBRS_PROP: "num_followers",
+        mdl.COLOR: acts.BLUE,
     },
     RED_FOLLOWERS: {
-        MBR_ACTION: follower_action,
-        NUM_MBRS: DEF_NUM_FOLLOWERS,
-        NUM_MBRS_PROP: "num_followers",
-        COLOR: RED,
+        mdl.MBR_CREATOR: create_follower,
+        mdl.MBR_ACTION: follower_action,
+        mdl.NUM_MBRS: 0,
+        mdl.COLOR: acts.RED,
     },
 }
 
 
-class Fashion(Model):
+class Fashion(mdl.Model):
     """
-    This class should just create a basic model that runs, has
-    some agents that move around, and allows us to test if
-    the system as a whole is working.
-    It turns out that so far, we don't really need to subclass anything!
+    Perhaps the fashion model does not need to override anything from Model?
     """
 
 
 def create_model(serial_obj=None, props=None):
     """
-    This is for the sake of the API server:
+    This `if` is for the sake of the API server:
     """
     if serial_obj is not None:
         return Fashion(serial_obj=serial_obj)

@@ -19,7 +19,7 @@
     <a href="https://en.wikipedia.org/wiki/Agent-based_model">agent-based modeling</a>
     (ABM) system built using Python,
     Javascript, Awk, Bash, and YAML. The models 
-    are created in Python. Javascript (React) is used to create
+    are created in Python. Javascript is used to create
     a web front-end to the models,
     and the other languages are used as development tools.
   </p>
@@ -29,7 +29,7 @@
     model can be specified in only a few lines of code, or by
     filling in a few parameters on a screen.
     To that end we are building
-    <a href="https://gcallah.github.io/IndraFrontend/#/">
+    <a href="https://TandonDevOps.github.io/IndraFrontend/#/">
       a Web front-end
     </a>
     that will allow non-coders to build models, while at the same time
@@ -48,7 +48,7 @@
   </p>
 
   <p>
-  Source code documentation is <a href="https://tandondevops.github.io/IndraABM/">here</a>. 
+  Source code documentation is <a href="code.html">here</a>. 
   </p>
 
   <p>

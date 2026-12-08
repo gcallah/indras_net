@@ -1,35 +1,21 @@
-from lib.agent import MOVE, DONT_MOVE, Agent
-from lib.display_methods import TAN, GRAY
-from lib.model import Model, NUM_MBRS, MBR_ACTION, NUM_MBRS_PROP, COLOR
-from lib.model import MBR_CREATOR
-from lib.utils import Debug
-from lib.space import get_num_of_neighbors, get_neighbor
-from registry.registry import get_model
-
-DEBUG = Debug()
+import lib.actions as acts
+import lib.model as mdl
 
 MODEL_NAME = "wolfsheep"
+TIME_TO_REPRO = "time_to_repr"
+WOLF_GRP_NM = "wolf"
+SHEEP_GRP_NM = "sheep"
 
-NUM_WOLVES = 8
-NUM_SHEEP = 28
-PREY_DIST = 3
+# Constants for the model
 TOO_CROWDED = 6
 CROWDING_EFFECT = 1
 MAX_ENERGY = 3
-MEADOW_HEIGHT = 10
-MEADOW_WIDTH = 10
 
-WOLF_LIFESPAN = 5
-WOLF_REPRO_PERIOD = 2
-
-SHEEP_LIFESPAN = 8
-SHEEP_REPRO_PERIOD = 2
-
-TIME_TO_REPRODUCE = "time_to_repr"
-DEF_TIME_TO_REPRO = 10
-
-WOLF_GRP_NM = "wolf"
-SHEEP_GRP_NM = "sheep"
+# Can be changed by user
+DEFAULT_TIME_TO_REPRO = 5
+WOLF_TIME_TO_REPRO = 4
+SHEEP_TIME_TO_REPRO = 7
+PREY_DIST = 8
 
 
 def is_agent_dead(agent, **kwargs):
@@ -39,24 +25,24 @@ def is_agent_dead(agent, **kwargs):
         return True
 
 
-def reproduce(agent, **kwargs):
+def reproduce(agent, reproduction_period, **kwargs):
     # Check if it is time to produce
-    if agent.get_attr(TIME_TO_REPRODUCE) == 0:
-        if DEBUG.debug:
+    if agent.get_attr(TIME_TO_REPRO) == 0:
+        if acts.DEBUG.debug:
             print(str(agent.name) + " is having a baby!")
 
         # Create babies: need group name here!
-        get_model(agent.exec_key).add_child(agent.prim_group_nm())
+        acts.get_model().add_child(agent.prim_group_nm())
 
         # Reset ttr
-        agent.set_attr(TIME_TO_REPRODUCE, DEF_TIME_TO_REPRO)
+        agent.set_attr(TIME_TO_REPRO, reproduction_period)
 
 
 def eat_sheep(agent, **kwargs):
-    prey = get_neighbor(agent=agent, size=3)
+    prey = acts.get_neighbor(agent=agent, size=PREY_DIST)
 
     if prey is not None:
-        if DEBUG.debug:
+        if acts.DEBUG.debug:
             print(str(agent) + " is eating " + str(prey))
 
         agent.duration += min(prey.duration, MAX_ENERGY)
@@ -67,83 +53,80 @@ def eat_sheep(agent, **kwargs):
 
 
 def handle_ttr(agent, **kwargs):
-    # Initialize the attribute
-    if agent.get_attr(TIME_TO_REPRODUCE) is None:
-        agent.set_attr(TIME_TO_REPRODUCE, DEF_TIME_TO_REPRO)
-
+    """
+    This function adjusts the time to reproduce for a wolf or a sheep.
+    An individual gets this parameter from its species.
+    """
+    if agent.get_attr(TIME_TO_REPRO) is None:
+        if agent.prim_group_nm() == WOLF_GRP_NM:
+            agent.set_attr(TIME_TO_REPRO, WOLF_TIME_TO_REPRO)
+        elif agent.prim_group_nm() == SHEEP_GRP_NM:
+            agent.set_attr(TIME_TO_REPRO, SHEEP_TIME_TO_REPRO)
+        else:
+            agent.set_attr(TIME_TO_REPRO, DEFAULT_TIME_TO_REPRO)
     # Decrease ttr
-    agent.set_attr(TIME_TO_REPRODUCE, agent.get_attr(TIME_TO_REPRODUCE) - 1)
+    agent.set_attr(TIME_TO_REPRO, agent.get_attr(TIME_TO_REPRO) - 1)
 
 
 def sheep_action(agent, **kwargs):
-
+    """
+    This is what a sheep does every period.
+    """
     if is_agent_dead(agent):
-        return DONT_MOVE
-
-    # Handle time to reproduce attribute
+        return acts.DONT_MOVE
     handle_ttr(agent)
-
-    # Check neighbor count
-    if get_num_of_neighbors(agent, size=10) > TOO_CROWDED:
+    if acts.get_num_of_neighbors(agent, size=10) > TOO_CROWDED:
         agent.duration -= CROWDING_EFFECT
-
     # Reproduce if it is the right time
-    reproduce(agent)
-
-    return MOVE
+    reproduce(agent, SHEEP_TIME_TO_REPRO)
+    return acts.MOVE
 
 
 def wolf_action(agent, **kwargs):
-
-    # Make wolf eat nearby sheep
-    eat_sheep(agent)
-
-    # Die if the agent runs out of duration
     if is_agent_dead(agent):
-        return DONT_MOVE
-
+        return acts.DONT_MOVE
+    eat_sheep(agent)
     # Handle time to reproduce attribute
     handle_ttr(agent)
-
+    # Check neighbor count
+    if acts.get_num_of_neighbors(agent, size=10) > TOO_CROWDED:
+        agent.duration -= CROWDING_EFFECT
     # Reproduce if it is the right time
-    reproduce(agent)
-
-    return MOVE
+    reproduce(agent, WOLF_TIME_TO_REPRO)
+    return acts.MOVE
 
 
 def create_sheep(name, i, action=sheep_action, **kwargs):
     """
     Create a new sheep.
     """
-    return Agent(name + str(i), action=action, **kwargs)
+    return acts.create_agent(name, i, action=action, **kwargs)
 
 
 def create_wolf(name, i, action=wolf_action, **kwargs):
     """
     Create a new sheep.
     """
-    return Agent(name + str(i), action=action, **kwargs)
+    return acts.create_agent(name, i, action=action, **kwargs)
 
 
 wolfsheep_grps = {
     SHEEP_GRP_NM: {
-        MBR_CREATOR: create_sheep,
-        MBR_ACTION: sheep_action,
-        NUM_MBRS: NUM_SHEEP,
-        NUM_MBRS_PROP: "num_sheep",
-        COLOR: GRAY,
+        mdl.MBR_CREATOR: create_sheep,
+        mdl.MBR_ACTION: sheep_action,
+        mdl.NUM_MBRS_PROP: "num_sheep",
+        mdl.COLOR: acts.GRAY,
     },
     WOLF_GRP_NM: {
-        MBR_CREATOR: create_wolf,
-        MBR_ACTION: wolf_action,
-        NUM_MBRS: NUM_WOLVES,
-        NUM_MBRS_PROP: "num_wolves",
-        COLOR: TAN,
+        mdl.MBR_CREATOR: create_wolf,
+        mdl.MBR_ACTION: wolf_action,
+        mdl.NUM_MBRS_PROP: "num_wolves",
+        mdl.COLOR: acts.TAN,
     },
 }
 
 
-class WolfSheep(Model):
+class WolfSheep(mdl.Model):
     """
     This class should just create a basic model that runs, has
     some agents that move around, and allows us to test if
@@ -151,15 +134,25 @@ class WolfSheep(Model):
     It turns out that so far, we don't really need to subclass anything!
     """
 
+    def handle_props(self, props):
+        super().handle_props(props)
+        prey_dist = self.props.get("prey_dist")
+        wolf_time_to_repro = self.props.get("repr_wolves")
+        sheep_time_to_repro = self.props.get("repr_sheep")
+        self.grp_struct[WOLF_GRP_NM]["prey_dist"] = prey_dist
+        self.grp_struct[WOLF_GRP_NM]["wolf_time_to_repro"] = wolf_time_to_repro
+        self.grp_struct[SHEEP_GRP_NM]["prey_dist"] = prey_dist
+        self.grp_struct[SHEEP_GRP_NM][
+            "sheep_time_to_repro"
+        ] = sheep_time_to_repro
 
-def create_model(serial_obj=None, props=None):
+
+def create_model(serial_obj=None, props=None, create_for_test=False):
     """
     This is for the sake of the API server:
     """
-    if serial_obj is not None:
-        return WolfSheep(serial_obj=serial_obj)
-    else:
-        return WolfSheep(MODEL_NAME, grp_struct=wolfsheep_grps, props=props)
+    return WolfSheep(MODEL_NAME, grp_struct=wolfsheep_grps,
+                     props=props, create_for_test=create_for_test)
 
 
 def main():

@@ -1,15 +1,10 @@
 """
-A model to simulate the spread of fire in a forest.
+Thomas Schelling's famous model of neighborhood segregation.
 """
 import random
-from lib.agent import DONT_MOVE, MOVE
-from lib.space import neighbor_ratio
-from lib.display_methods import RED, BLUE
-from lib.model import Model, MBR_ACTION, NUM_MBRS
-from lib.model import COLOR, GRP_ACTION, NUM_MBRS_PROP
-from lib.utils import Debug
 
-DEBUG = Debug()
+import lib.actions as acts
+import lib.model as mdl
 
 MODEL_NAME = "segregation"
 
@@ -69,44 +64,57 @@ def agent_action(agent, **kwargs):
     """
     This is what agents do each turn of the model.
     """
-    agent_group = agent.group_name()
-    ratio_num = neighbor_ratio(agent, # noqa F841
-                               lambda agent: agent.group_name() == agent_group,
-                               size=1)
-    tol = get_tolerance(DEF_TOLERANCE, DEF_SIGMA)
-    favorable = env_favorable(ratio_num, tol)
-    if favorable:
-        return DONT_MOVE
+    # find out the neighborhood size:
+    hood_size = acts.get_prop("hood_size", default=4)
+    # see what % of agents are in our group in our hood:
+    ratio_num = acts.neighbor_ratio(agent,
+                                    lambda a: a.group_name() ==
+                                    agent.group_name(),
+                                    size=hood_size)
+    # if we like our neighborhood, stay put:
+    if env_favorable(ratio_num, get_tolerance(DEF_TOLERANCE, DEF_SIGMA)):
+        return acts.DONT_MOVE
     else:
-        agent.move()
-        return MOVE
+        # if we don't like our neighborhood, move!
+        return acts.MOVE
 
 
 segregation_grps = {
     "blue_group": {
-        GRP_ACTION: None,
-        MBR_ACTION: agent_action,
-        NUM_MBRS: NUM_BLUE,
-        NUM_MBRS_PROP: "num_blue",
-        COLOR: BLUE
+        mdl.GRP_ACTION: None,
+        mdl.MBR_ACTION: agent_action,
+        mdl.NUM_MBRS: NUM_BLUE,
+        mdl.NUM_MBRS_PROP: "num_blue",
+        mdl.COLOR: acts.BLUE
     },
     "red_group": {
-        GRP_ACTION: None,
-        MBR_ACTION: agent_action,
-        NUM_MBRS: NUM_RED,
-        NUM_MBRS_PROP: "num_red",
-        COLOR: RED
+        mdl.GRP_ACTION: None,
+        mdl.MBR_ACTION: agent_action,
+        mdl.NUM_MBRS: NUM_RED,
+        mdl.NUM_MBRS_PROP: "num_red",
+        mdl.COLOR: acts.RED
     },
 }
 
 
-class Segregation(Model):
+class Segregation(mdl.Model):
     """
     Thomas Schelling's famous model of neighborhood segregation.
     """
+    def handle_props(self, props):
+        super().handle_props(props)
+        # get area
+        area = self.width * self.height
+        # get percentage of red and blue
+        dens_red = self.get_prop("dens_red")
+        dens_blue = self.get_prop("dens_blue")
+        # set group members
+        segregation_grps["red_group"][mdl.NUM_MBRS] = int(dens_red * area)
+        segregation_grps["blue_group"][mdl.NUM_MBRS] = int(dens_blue * area)
 
 
-def create_model(serial_obj=None):
+def create_model(serial_obj=None, props=None, create_for_test=False,
+                 use_exec_key=None):
     """
     This is for the sake of the API server:
     """

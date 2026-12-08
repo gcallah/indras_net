@@ -35,7 +35,7 @@ jobs:
         run: make dev_pkgs
 
       - name: Run tests
-        run: make tests
+        run: make all_tests
 
   # Deploys to PythonAnywhere: deploy.sh SSHes in and runs rebuild.sh there.
   deploy:
