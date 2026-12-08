@@ -1,6 +1,6 @@
 .Rdata
 *.txt
-#Except the docker requirement.txt
+# Except the docker requirement.txt
 !/docker/*.txt
 *.props
 *.log
@@ -16,6 +16,7 @@ backup
 build/*
 dist/*
 docs/OthersDocs/*
+env/*
 indra_backup
 menger_fail
 models/old_models/*
@@ -57,7 +58,9 @@ precache-manifest.*
 **/*.coverage
 
 registry/db/*.json
+*.pkl
 
 APIServer/APIServer.ini
 APIServer/APIServer.service
 APIServer/wsgi.py
+
