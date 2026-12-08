@@ -4,12 +4,6 @@ Current focus: improving Indra locally. Deployment to PythonAnywhere (PA) is on 
 
 Add items as we think of them; delete them when they are done.
 
-- **Finish pointing PUCK at this site.** The link changes are committed on
-  PUCK's `indra-links` branch. Remaining:
-  1. push this repo's master, so the new pages go live on GitHub Pages;
-  2. merge PUCK's `indra-links` into its `main` and rebuild PUCK's site;
-  3. PUCK's `works.md` (not yet committed there) still has three
-     `tandondevops.github.io/IndraABM` links to switch.
 - **Choose a frontend.** `TandonDevOps/IndraFrontend` (last changed December
   2021) is newer than this repo's `webapp/` (February 2021). Pick one and
   bring it here if it's the Tandon one. Then:
