@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+env:
+  user_type: test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Set INDRA_HOME and PYTHONPATH
+        run: |
+          echo "INDRA_HOME=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+
+      - name: Install packages
+        run: make dev_pkgs
+
+      - name: Run tests
+        run: make tests
+
+  # Deploys to PythonAnywhere: deploy.sh SSHes in and runs rebuild.sh there.
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    concurrency: deploy
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+
+      - name: Deploy
+        env:
+          SSHPASS: ${{ secrets.PA_PASSWORD }}
+          PA_API_TOKEN: ${{ secrets.PA_API_TOKEN }}
+        run: ./deploy.sh

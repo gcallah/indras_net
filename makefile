@@ -127,7 +127,7 @@ lint: $(patsubst %.py,%.pylint,$(PYTHONFILES))
 
 yaml_test:
 	# validate our yaml:
-	yamllint .travis.yml
+	yamllint .github/workflows
 
 # dev container has dev tools
 dev_container: $(DOCKER_DIR)/Dockerfile $(REQ_DIR)/requirements.txt $(REQ_DIR)/requirements-dev.txt
