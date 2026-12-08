@@ -54,9 +54,6 @@ models.json: $(MODELJSON_FILES)
 prod_pkgs: FORCE
 	pip3 install -r $(REQ_DIR)/requirements.txt
 
-# rebuild.sh (on PythonAnywhere) calls this:
-prod_env: prod_pkgs
-
 dev_pkgs: FORCE
 	pip3 install -r $(REQ_DIR)/requirements-dev.txt
 
