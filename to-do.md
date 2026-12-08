@@ -23,6 +23,7 @@ Add items as we think of them; delete them when they are done.
   Bacteria and Financial Market Cycles are listed but have no v3 code.
 - **Port the remaining v2 models to v3:** bacteria, coop, flocking, fmarket,
   height and wolfram (in `v2models/`).
-- **Decide what to do with the PA deploy job** in
-  `.github/workflows/ci.yml`: it will fail on every push to master until the
-  PA secrets are set. Option: make it run only when started by hand.
+- **PA deploy:** the deploy job in `.github/workflows/ci.yml` now runs only
+  when started by hand. Before using it, set the `PA_PASSWORD` and
+  `PA_API_TOKEN` secrets; once PA is back in the plan, decide whether it should
+  run on every push again.
