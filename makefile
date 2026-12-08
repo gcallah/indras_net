@@ -51,6 +51,20 @@ $(MODEL_REGISTRY)/%_model.json: $(MODELS_DIR)/%.py
 models.json: $(MODELJSON_FILES)
 	python3 json_combiner.py $? --models_fp $(JSON_DESTINATION)
 
+# Project virtual environment. Rebuilt when the requirements change.
+# Use it with `source .venv/bin/activate`; APIServer/api.sh uses it on its own.
+PYTHON ?= python3
+VENV = .venv
+
+venv: $(VENV)/bin/activate
+
+$(VENV)/bin/activate: $(REQ_DIR)/requirements.txt $(REQ_DIR)/requirements-dev.txt
+	$(PYTHON) -c 'import sys; sys.exit(sys.version_info < (3, 12) and "Python 3.12 or later is required")'
+	$(PYTHON) -m venv $(VENV)
+	$(VENV)/bin/pip install --upgrade pip
+	$(VENV)/bin/pip install -r $(REQ_DIR)/requirements-dev.txt
+	touch $@
+
 prod_pkgs: FORCE
 	pip3 install -r $(REQ_DIR)/requirements.txt
 

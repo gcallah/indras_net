@@ -51,6 +51,7 @@ indras_net.egg-info/*
 !/webapp/*json
 APIServer/.coverage
 /venv/
+/.venv/
 /.vscode
 precache-manifest.*
 /webapp/coverage/*

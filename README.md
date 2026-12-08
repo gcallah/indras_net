@@ -16,10 +16,14 @@ have been ported to version 2.
 Developing and Contributing
 ---------------------------
 To configure your system for development, first install Python 3.12 or later
-(ideally in a virtual environment) and git, and
-then run `make linux_dev_env` (on Linux) or `make mac_dev_env` (on MacOS).
-This will set up your login and install some dependencies using `pip`.
-Follow the outputted instructions for setting your environment variables.
+and git. Then:
+
+1. Run `make venv` to build the project's virtual environment in `.venv`
+   with all the Python packages we use. Run it again after the requirements
+   files change; it rebuilds only when they have.
+2. Run `source .venv/bin/activate` in each shell you develop in.
+3. Run `make linux_dev_env` (on Linux) or `make mac_dev_env` (on MacOS).
+   This sets `INDRA_HOME` and `PYTHONPATH` in your login script.
 
 To build the Docker container with the development environment, run
 `make dev_container`.
@@ -27,9 +31,8 @@ To build the Docker container with the development environment, run
 To run the Docker container with the development environment, run
 `./dev_cont.sh`.
 
-To run tests on Python code, run `make pytests`. To run tests on JavaScript
-code, run `make jstests`. To run tests on both Python and JavaScript code,
-run `make tests`. These can be run inside or outside the Docker container.
+To run tests and lint on Python code, run `make tests` (or `make pytests`).
+To run tests on JavaScript code, run `make jstests`. These can be run inside or outside the Docker container.
 Optionally, you can first `cd` into [APIServer](APIServer), [indra](indra),
 [models](models), or [webapp](webapp) before running `make tests` to run only
 the tests for that directory.
@@ -37,7 +40,8 @@ the tests for that directory.
 To test the APIServer with the front end locally:
 
 - Back end:
-    - `cd` into [APIServer](APIServer) and run `./api.sh` to start the server.
+    - Run `APIServer/api.sh` to start the server at `http://127.0.0.1:8000`.
+      It uses `.venv` if you have built it, so no other setup is needed.
 - Front end:
     - Run `make setup_react` to install all modules listed as dependencies.
     - Within each file in `webapp/src/components/`, find and replace

@@ -4,9 +4,6 @@ Current focus: improving Indra locally. Deployment to PythonAnywhere (PA) is on 
 
 Add items as we think of them; delete them when they are done.
 
-- **Give the project a lasting Python virtual environment, built by make**
-  (e.g. `make venv`). The local API server currently runs from a temporary
-  environment in a session scratch folder that can be wiped.
 - **Point the webapp at the local API server.** `webapp/src/config.js` still
   uses the PA address, so the frontend can't talk to a locally running server.
 - **Update the webapp's npm dependencies.** They date from early 2021 and
