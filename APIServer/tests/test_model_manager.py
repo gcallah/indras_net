@@ -1,14 +1,24 @@
 """
 Tests that the model manager reports model failures instead of hanging.
 """
+import os
 from unittest import TestCase
 
 import werkzeug.exceptions as wz
 
 from APIServer.model_manager import modelManager
+from propargs.propargs import PropArgs
+
+from APIServer.props_api import get_props
+
+# Without a user type, a model given props asks its questions on stdin and
+# the test hangs. CI sets this; so do we, for local runs.
+os.environ.setdefault("user_type", "test")
 
 BASIC_ID = 0
 NO_SUCH_MODEL = 999
+# Every active model, so we can check that each one uses the props it is given:
+ACTIVE_IDS = [0, 3, 4, 5, 6, 7, 9, 10, 12, 13]
 # Props that make the basic model raise an exception while it is created:
 BAD_PROPS = {"grid_height": {"val": "abc"}, "grid_width": {"val": None}}
 
@@ -28,3 +38,21 @@ class ModelManagerTestCase(TestCase):
         model = modelManager.run_model(model.exec_key, 2)
         self.assertEqual(model.period, 2)
         modelManager.terminate_model(model.exec_key)
+
+    def test_models_use_their_props(self):
+        """
+        The front end sends edited props: every model must build itself
+        from them, not from its defaults.
+        """
+        for model_id in ACTIVE_IDS:
+            with self.subTest(model_id=model_id):
+                # What GET /models/props/<id> sends the front end:
+                props = PropArgs.create_props(
+                    str(model_id), prop_dict=get_props(model_id)).to_json()
+                if "grid_height" not in props:
+                    continue
+                props["grid_height"]["val"] = 7
+                model = modelManager.spawn_model(model_id=model_id,
+                                                 payload=props)
+                self.assertEqual(model.env.height, 7)
+                modelManager.terminate_model(model.exec_key)

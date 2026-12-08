@@ -121,7 +121,8 @@ def create_model(serial_obj=None, props=None, create_for_test=False,
     if serial_obj is not None:
         return Segregation(serial_obj=serial_obj)
     else:
-        return Segregation(MODEL_NAME, grp_struct=segregation_grps)
+        return Segregation(MODEL_NAME, grp_struct=segregation_grps,
+                           props=props)
 
 
 def main():

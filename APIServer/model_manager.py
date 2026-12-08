@@ -69,6 +69,9 @@ class ModelManager:
         else:
             new_process = Process(target=createNewModel,
                                   args=(child_conn, model_name))
+        # Daemon processes end with the server, instead of keeping it from
+        # exiting.
+        new_process.daemon = True
         mp = ModelProcessAttrs(new_process, parent_conn,
                                model_id if not isTest else TEST_MODEL_ID)
         new_process.start()

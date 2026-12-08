@@ -38,18 +38,19 @@ Optionally, you can first `cd` into [APIServer](APIServer), [indra](indra),
 [models](models), or [webapp](webapp) before running `make tests` to run only
 the tests for that directory.
 
-To test the APIServer with the front end locally:
+Running the models in a browser:
 
-- Back end:
-    - Run `APIServer/api.sh` to start the server at `http://127.0.0.1:8000`.
-      It uses `.venv` if you have built it, so no other setup is needed.
-- Front end:
-    - Run `make setup_react` to install all modules listed as dependencies.
-    - Within each file in `webapp/src/components/`, find and replace
-      `https://indrasnet.pythonanywhere.com/` with your server's address (which
-      should be `http://127.0.0.1:8000` if you ran `api.sh` above).
-    - `cd` into [webapp](webapp) and run `npm run start`.
-    - To open test coverage of Front End in your browser, `cd` into [webapp](webapp) and run `npm run coverage`.
+- Run `make api` to start the API server at `http://127.0.0.1:8000`
+  (`make api PORT=8001` for another port). It uses `.venv` and this checkout,
+  whatever `INDRA_HOME` and `PYTHONPATH` were set to.
+- Open the model runner, [run/](https://gcallah.github.io/indras_net/run/),
+  from the home page. It talks to the API at `http://127.0.0.1:8000` unless
+  you choose another address in its top bar (or add `?api=URL` to its
+  address). Your browser may ask whether the page may reach your local
+  network: allow it.
+- The runner's source is in [frontend](frontend) (React and Vite).
+  `make app` builds it into `run/`, which is committed so GitHub Pages serves
+  it; `make app_dev` serves it with live reloading at `http://localhost:5173`.
 
 If `ImportError: bad magic number in 'config': b'\x03\xf3\r\n'` occurs, please try to run `find . -name \*.pyc -delete` .
 

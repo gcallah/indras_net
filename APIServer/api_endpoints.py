@@ -33,7 +33,9 @@ MODEL_RUN_URL = MODELS_URL + '/run'
 MODEL_PROPS_URL = MODELS_URL + '/props'
 
 app = Flask(__name__)
-CORS(app)
+# allow_private_network lets a public page (such as the run/ app on GitHub
+# Pages) call this server on the visitor's own machine.
+CORS(app, allow_private_network=True)
 api = Api(app)
 
 

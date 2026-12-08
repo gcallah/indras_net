@@ -47,7 +47,8 @@
         and running agent-based models.
       </p>
       <div class="actions">
-        <a class="button primary" href="#models">Explore the models</a>
+        <a class="button primary" href="run/">Run a model</a>
+        <a class="button" href="#models">Explore the models</a>
         <a class="button" href="#how">How it works</a>
         <a class="button"
           href="https://github.com/gcallah/indras_net">Read the code</a>
@@ -94,6 +95,8 @@
         </h2>
         <p class="muted">
           Each model is a short Python program built on Indra's engine.
+          <a href="run/">Run any of them</a> in your browser, through the
+          Indra API.
         </p>
 
         <div class="cards">
@@ -111,6 +114,7 @@
               traders swap goods and watches a medium of exchange emerge.
             </p>
             <p class="links">
+              <a class="run" href="run/#/model/9">Run it</a>
               <a href="capital/origin_of_money/paper.html">Read the paper</a>
               <a href="capital/money.html">Code documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/capital/money.py">Source</a>
@@ -127,6 +131,7 @@
               neighborhoods.
             </p>
             <p class="links">
+              <a class="run" href="run/#/model/6">Run it</a>
               <a href="models/segregation.html">Documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/models/segregation.py">Source</a>
             </p>
@@ -142,6 +147,7 @@
               cycles.
             </p>
             <p class="links">
+              <a class="run" href="run/#/model/3">Run it</a>
               <a href="models/fashion.html">Documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/models/fashion.py">Source</a>
             </p>
@@ -156,6 +162,7 @@
               fall in cycles.
             </p>
             <p class="links">
+              <a class="run" href="run/#/model/4">Run it</a>
               <a href="models/wolfsheep.html">Documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/models/wolfsheep.py">Source</a>
             </p>
@@ -171,6 +178,7 @@
               everyone else is deciding too.
             </p>
             <p class="links">
+              <a class="run" href="run/#/model/7">Run it</a>
               <a href="models/el_farol.html">Documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/models/el_farol.py">Source</a>
             </p>
@@ -185,6 +193,7 @@
               clock, they gradually fall into step with one another.
             </p>
             <p class="links">
+              <a class="run" href="run/#/model/13">Run it</a>
               <a href="models/firefly.html">Documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/models/firefly.py">Source</a>
             </p>
@@ -199,6 +208,7 @@
               growth fills in what burned.
             </p>
             <p class="links">
+              <a class="run" href="run/#/model/5">Run it</a>
               <a href="models/forest_fire.html">Documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/models/forest_fire.py">Source</a>
             </p>
@@ -212,6 +222,7 @@
               Panic spreads through a crowd from person to person.
             </p>
             <p class="links">
+              <a class="run" href="run/#/model/10">Run it</a>
               <a href="models/panic.html">Documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/models/panic.py">Source</a>
             </p>
@@ -226,6 +237,7 @@
               of business?
             </p>
             <p class="links">
+              <a class="run" href="run/#/model/12">Run it</a>
               <a href="capital/bigbox.html">Documentation</a>
               <a href="https://github.com/gcallah/indras_net/blob/master/capital/bigbox.py">Source</a>
             </p>
@@ -310,9 +322,9 @@ basic_grps = {
 <pre class="code">git clone https://github.com/gcallah/indras_net.git
 <span class="k">cd</span> indras_net
 make venv
-APIServer/api.sh</pre>
+make api</pre>
             <p>
-              Then open
+              Then <a href="run/">run the models</a> from this site, or open
               <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a>
               to try every API endpoint in your browser.
             </p>

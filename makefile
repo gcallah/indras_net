@@ -18,6 +18,13 @@ REG_DIR = db
 CAP_DIR = capital
 PYNBFILES = $(shell ls $(MODELS_DIR)/*.py)
 PRO_DIR = profiler
+# The app that runs the models through the API (frontend/, built to run/):
+APP_SRC = frontend
+APP_OUT = run
+APP_FILES = $(shell find $(APP_SRC)/src -type f) $(APP_SRC)/index.html \
+	$(APP_SRC)/vite.config.js $(APP_SRC)/package.json
+PORT ?= 8000
+
 REACT_TOP = webapp
 REACT_BUILD = $(REACT_TOP)/build
 REACT_PUBLIC = $(REACT_TOP)/public
@@ -100,6 +107,24 @@ tags: FORCE
 
 submod_update:
 	cd utils; git pull origin master
+
+# Run the API server locally; `make api PORT=8001` picks another port.
+api: FORCE
+	PORT=$(PORT) APIServer/api.sh
+
+# Build the model-running app into run/, which GitHub Pages serves:
+app: $(APP_OUT)/index.html
+
+$(APP_OUT)/index.html: $(APP_FILES) $(APP_SRC)/node_modules
+	cd $(APP_SRC); npm run build
+
+$(APP_SRC)/node_modules: $(APP_SRC)/package-lock.json
+	cd $(APP_SRC); npm ci
+	touch $@
+
+# Work on the app with live reloading (http://localhost:5173):
+app_dev: $(APP_SRC)/node_modules
+	cd $(APP_SRC); npm run dev
 
 # Install the React webapp's dependencies:
 setup_react: FORCE

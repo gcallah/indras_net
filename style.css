@@ -401,6 +401,10 @@ body.home .card p {
 .card .links a + a {
     margin-left: 1.2rem;
 }
+body.home .card .links a.run {
+    color: var(--gold);
+    font-weight: 600;
+}
 .tag {
     color: var(--sky);
     font-size: .75rem;

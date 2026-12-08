@@ -4,12 +4,13 @@ Current focus: improving Indra locally. Deployment to PythonAnywhere (PA) is on 
 
 Add items as we think of them; delete them when they are done.
 
-- **Choose a frontend.** `TandonDevOps/IndraFrontend` (last changed December
-  2021) is newer than this repo's `webapp/` (February 2021). Pick one and
-  bring it here if it's the Tandon one. Then:
-  - point it at the local API server (`webapp/src/config.js` uses the PA
-    address);
-  - update its npm dependencies, which probably won't install on current Node.
+- **Retire `webapp/`.** The new model runner (`frontend/`, built to `run/`)
+  replaces it; `TandonDevOps/IndraFrontend` is React Native, not for the web.
+  Delete `webapp/` and its make targets, which should also clear most of the
+  Dependabot alerts.
+- **Host the API somewhere public**, so visitors to the site can run models
+  without starting a server. Until then the runner needs `make api` on the
+  visitor's own machine.
 - **List the unlisted models.** `models/` has sandpile, minesweeper, party and
   paths, but `db/models.json` doesn't list them, so the API server doesn't
   offer them.
