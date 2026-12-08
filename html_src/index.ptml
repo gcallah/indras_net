@@ -15,21 +15,6 @@
 <!--include menu.txt -->
 
   <header class="hero">
-    <svg class="net" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true">
-      <defs>
-        <radialGradient id="jewel">
-          <stop offset="0%" stop-color="#fffbe8"></stop>
-          <stop offset="45%" stop-color="#f4c95d"></stop>
-          <stop offset="100%" stop-color="#7fd1ff" stop-opacity="0.2"></stop>
-        </radialGradient>
-        <radialGradient id="jewel-lit">
-          <stop offset="0%" stop-color="#ffffff"></stop>
-          <stop offset="60%" stop-color="#f8dc95"></stop>
-          <stop offset="100%" stop-color="#f4c95d" stop-opacity="0.4"></stop>
-        </radialGradient>
-      </defs>
-    </svg>
     <div class="hero-text">
       <p class="eyebrow">
         Agent-based modeling in Python
@@ -48,9 +33,6 @@
         <a class="button"
           href="https://github.com/gcallah/indras_net">Read the code</a>
       </div>
-      <p class="hint">
-        Hover over or tap a jewel in the net to see what it reflects.
-      </p>
     </div>
   </header>
 
@@ -343,7 +325,6 @@ APIServer/api.sh</pre>
     </div>
   </footer>
 
-  <script src="home.js"></script>
 </body>
 
 </html>

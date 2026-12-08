@@ -176,7 +176,6 @@ summary.menu_sum {
     --night-2: #141a3f;
     --panel: #1a2150;
     --panel-edge: #2c3570;
-    --thread: #8f9cff;
     --gold: #f4c95d;
     --gold-soft: #f8dc95;
     --sky: #7fd1ff;
@@ -252,14 +251,13 @@ body.home h3 {
 .hero {
     position: relative;
     overflow: hidden;
-    background: radial-gradient(ellipse at 70% 20%, var(--night-2), var(--night) 70%);
+    /* The jewelled net from PUCK's "Your Net" page, with the text side shaded */
+    background:
+        linear-gradient(90deg, var(--night) 0%, rgba(13, 18, 48, .75) 35%,
+            rgba(13, 18, 48, 0) 65%),
+        url(net-bg.jpg) right center / cover no-repeat,
+        #0a0f1e;
     border-bottom: 1px solid var(--panel-edge);
-}
-.hero svg.net {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
 }
 .hero-text {
     position: relative;
@@ -320,45 +318,6 @@ body.home a.button:hover {
     color: var(--night);
     text-decoration: none;
 }
-body.home .hero p.hint {
-    margin-top: 1.4rem;
-    color: var(--ink-muted);
-    font-size: .85rem;
-}
-
-/* Jewels and threads, drawn by home.js */
-.net line {
-    stroke: var(--thread);
-    stroke-opacity: .16;
-    stroke-width: 1;
-    transition: stroke-opacity .3s, stroke .3s;
-}
-.net line.lit {
-    stroke: var(--gold);
-    stroke-opacity: .85;
-}
-.net circle {
-    fill: url(#jewel);
-    transition: r .3s;
-    animation: twinkle 5s ease-in-out infinite;
-}
-.net circle.lit {
-    fill: url(#jewel-lit);
-    animation: none;
-}
-.net circle.hit {
-    fill: transparent;
-    animation: none;
-    pointer-events: all;
-}
-@keyframes twinkle {
-    0%, 100% { opacity: .55; }
-    50% { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .net circle { animation: none; }
-}
-
 /* --- Sections --------------------------------------------------- */
 .section {
     padding: 5rem 0;
