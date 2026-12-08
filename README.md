@@ -55,6 +55,8 @@ can be enabled with `INDRA_DEBUG2` and `INDRA_DEBUG3` environment variables.
 Work in Progress
 ----------------
 
+Our current task list is in [to-do.md](to-do.md).
+
 Trying to get all the models working from the API server. 
 
 Flocking:
