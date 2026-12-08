@@ -99,6 +99,28 @@ class Test(TestCase):
         self.assertNotEqual(rv.json.get('env').get('locations'),
                             response.json.get('env').get('locations'))
 
+    def test_get_registry(self):
+        """
+        After creating a model, /registry/get returns its registry as JSON.
+        """
+        props = self.props.get(0)
+        exec_key = props["exec_key"]["val"]
+        with app.test_client() as client:
+            client.environ_base['CONTENT_TYPE'] = 'application/json'
+            client.put('/models/props/0', data=json.dumps(props))
+            rv = client.get(f'/registry/get/{exec_key}')
+        self.assertEqual(rv.status_code, 200)
+        self.assertIsInstance(rv.json, dict)
+        self.assertGreater(len(rv.json), 0)
+
+    def test_get_registry_bad_key(self):
+        """
+        /registry/get returns 404 for a key that is not in the registry.
+        """
+        with app.test_client() as client:
+            rv = client.get('/registry/get/1')
+        self.assertEqual(rv.status_code, 404)
+
     '''
     def test_get_ModelMenu(self):
         """

@@ -1,4 +1,5 @@
 # Indra API server
+import json
 import logging
 import os
 from werkzeug.exceptions import NotFound
@@ -8,6 +9,7 @@ from flask_cors import CORS
 from flask_restx import Resource, Api, fields
 from propargs.constants import VALUE, ATYPE, INT, HIVAL, LOWVAL
 from registry.registry import registry, get_agent, create_exec_env, get_user
+from registry.registry import AgentEncoder
 from registry.model_db import get_models
 from APIServer.api_utils import err_return
 from APIServer.api_utils import json_converter
@@ -214,13 +216,11 @@ class GetRegistry(Resource):
     """
     @api.response(200, 'Success')
     @api.response(404, 'Not Found')
-    def get_reg(self, exec_key):
+    def get(self, exec_key):
         """ Get the registry """
-        print("Getting the registry for key - {}".format(exec_key))
-        if registry.save_reg(exec_key) is not None:
-            registry.save_reg(exec_key)
-            return {'success': True}
-        print("Registry Key - {} does not exist in registry".format(exec_key))
+        if exec_key not in registry:
+            raise NotFound(f"Registry key {exec_key} does not exist.")
+        return json.loads(json.dumps(registry[exec_key], cls=AgentEncoder))
 
 
 @api.route('/registry/clear/<int:exec_key>')
