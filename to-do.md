@@ -4,8 +4,6 @@ Current focus: improving Indra locally. Deployment to PythonAnywhere (PA) is on 
 
 Add items as we think of them; delete them when they are done.
 
-- **Redesign the home page** (`html_src/index.ptml`), now that the PUCK site
-  links to Indra.
 - **Point PUCK's links at this site.** PUCK links to
   `tandondevops.github.io/IndraABM/` (`index.html` and `capital/money.html`).
   Once this repo's site is ready, switch those links to

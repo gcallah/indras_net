@@ -166,3 +166,371 @@ summary.menu_sum {
     margin: .5em 0em .5em 0em;
 }
 
+
+/* ===================================================================
+   Home page (index.html). Everything below is scoped to body.home so
+   the other pages keep their look. Colours and fonts live in :root.
+   =================================================================== */
+:root {
+    --night: #0d1230;
+    --night-2: #141a3f;
+    --panel: #1a2150;
+    --panel-edge: #2c3570;
+    --thread: #8f9cff;
+    --gold: #f4c95d;
+    --gold-soft: #f8dc95;
+    --sky: #7fd1ff;
+    --ink: #e8eaf6;
+    --ink-muted: #aab0d4;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+        sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --width: 68rem;
+}
+
+body.home {
+    background: var(--night);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+}
+
+/* The shared menu, restyled to sit over the hero. */
+body.home ul.menu {
+    background: var(--night);
+    background-image: none;
+    justify-content: center;
+    gap: 2.5rem;
+    margin: 0;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--panel-edge);
+}
+body.home ul.menu li {
+    margin: 0;
+}
+body.home a.menu,
+body.home a.menu:link,
+body.home a.menu:visited {
+    color: var(--ink-muted);
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+}
+body.home a.menu:hover {
+    color: var(--gold);
+}
+
+body.home a,
+body.home a:link,
+body.home a:visited {
+    color: var(--gold);
+}
+body.home a:hover {
+    color: var(--gold-soft);
+    text-decoration: underline;
+}
+
+body.home p,
+body.home ul,
+body.home li,
+body.home h1,
+body.home h2,
+body.home h3 {
+    margin: 0;
+    background: none;
+    text-align: left;
+}
+
+.home-wrap {
+    max-width: var(--width);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+/* --- Hero ------------------------------------------------------- */
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 70% 20%, var(--night-2), var(--night) 70%);
+    border-bottom: 1px solid var(--panel-edge);
+}
+.hero svg.net {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.hero-text {
+    position: relative;
+    max-width: var(--width);
+    margin: 0 auto;
+    padding: 7rem 1.5rem 6rem;
+    pointer-events: none;
+}
+.hero-text a {
+    pointer-events: auto;
+}
+.eyebrow {
+    color: var(--sky);
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+body.home .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(3.5rem, 10vw, 6.5rem);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--ink);
+    margin: .6rem 0 1.4rem;
+}
+body.home .hero p.lede {
+    max-width: 34rem;
+    font-size: 1.25rem;
+    line-height: 1.55;
+    color: var(--ink);
+    text-shadow: 0 0 1.5rem var(--night);
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+    margin-top: 2.2rem;
+}
+body.home a.button,
+body.home a.button:link,
+body.home a.button:visited {
+    display: inline-block;
+    padding: .7rem 1.3rem;
+    border: 1px solid var(--gold);
+    border-radius: 2rem;
+    color: var(--gold);
+    font-weight: 600;
+    text-decoration: none;
+    background: rgba(13, 18, 48, .7);
+}
+body.home a.button.primary {
+    background: var(--gold);
+    color: var(--night);
+}
+body.home a.button:hover {
+    background: var(--gold-soft);
+    color: var(--night);
+    text-decoration: none;
+}
+body.home .hero p.hint {
+    margin-top: 1.4rem;
+    color: var(--ink-muted);
+    font-size: .85rem;
+}
+
+/* Jewels and threads, drawn by home.js */
+.net line {
+    stroke: var(--thread);
+    stroke-opacity: .16;
+    stroke-width: 1;
+    transition: stroke-opacity .3s, stroke .3s;
+}
+.net line.lit {
+    stroke: var(--gold);
+    stroke-opacity: .85;
+}
+.net circle {
+    fill: url(#jewel);
+    transition: r .3s;
+    animation: twinkle 5s ease-in-out infinite;
+}
+.net circle.lit {
+    fill: url(#jewel-lit);
+    animation: none;
+}
+.net circle.hit {
+    fill: transparent;
+    animation: none;
+    pointer-events: all;
+}
+@keyframes twinkle {
+    0%, 100% { opacity: .55; }
+    50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .net circle { animation: none; }
+}
+
+/* --- Sections --------------------------------------------------- */
+.section {
+    padding: 5rem 0;
+    border-bottom: 1px solid var(--panel-edge);
+}
+body.home .section h2 {
+    font-family: var(--serif);
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+}
+body.home .section p {
+    font-size: 1.1rem;
+    color: var(--ink);
+    max-width: 42rem;
+    margin-bottom: 1.1rem;
+}
+body.home .section p.muted {
+    color: var(--ink-muted);
+}
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+}
+/* let grid columns shrink below their widest content (the code blocks) */
+.two-col > *,
+.steps > *,
+.cards > * {
+    min-width: 0;
+}
+aside.legend {
+    margin: 0;
+    padding: 1.5rem 1.8rem;
+    border-left: 3px solid var(--gold);
+    background: var(--panel);
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--ink);
+}
+
+/* --- Model cards ------------------------------------------------ */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+}
+.card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem 1.5rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: .6rem;
+}
+.card.featured {
+    border-color: var(--gold);
+    grid-column: 1 / -1;
+}
+body.home .card h3 {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--gold-soft);
+    margin-bottom: .5rem;
+}
+body.home .card p {
+    font-size: 1rem;
+    color: var(--ink);
+    flex-grow: 1;
+    margin-bottom: 1rem;
+}
+.card .links {
+    font-size: .9rem;
+}
+.card .links a + a {
+    margin-left: 1.2rem;
+}
+.tag {
+    color: var(--sky);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-bottom: .4rem;
+}
+
+/* --- How it works ----------------------------------------------- */
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+    margin: 2rem 0 2.5rem;
+    counter-reset: step;
+}
+.step {
+    padding: 1.3rem 1.4rem;
+    border-top: 2px solid var(--sky);
+    background: var(--night-2);
+}
+body.home .step h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--sky);
+    margin-bottom: .4rem;
+}
+body.home .step p {
+    font-size: .98rem;
+    margin: 0;
+}
+body.home pre.code {
+    margin: 0 0 1rem;
+    padding: 1.2rem 1.4rem;
+    overflow-x: auto;
+    background: #090d24;
+    border: 1px solid var(--panel-edge);
+    border-radius: .5rem;
+    font-family: var(--mono);
+    font-size: .88rem;
+    line-height: 1.55;
+    color: var(--ink);
+}
+.code .c { color: var(--ink-muted); }
+.code .k { color: var(--sky); }
+.code .s { color: var(--gold-soft); }
+body.home .section p.caption {
+    color: var(--ink-muted);
+    font-size: .85rem;
+}
+body.home h3.small {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--sky);
+    margin-bottom: .6rem;
+}
+body.home ul.plain {
+    list-style: none;
+    padding: 0;
+}
+body.home ul.plain li {
+    margin: 0 0 .6rem;
+    font-size: 1.05rem;
+}
+
+/* --- Footer ----------------------------------------------------- */
+.home-footer {
+    padding: 2.5rem 0 3rem;
+    color: var(--ink-muted);
+    font-size: .95rem;
+}
+body.home .home-footer p {
+    color: var(--ink-muted);
+}
+
+@media (max-width: 52rem) {
+    .two-col,
+    .steps {
+        grid-template-columns: 1fr;
+    }
+    .hero-text {
+        padding: 4.5rem 1.5rem 4rem;
+    }
+    body.home ul.menu {
+        gap: 1.2rem;
+        flex-wrap: wrap;
+    }
+    body.home .hero p.lede {
+        font-size: 1.1rem;
+    }
+}
