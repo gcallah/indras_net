@@ -21,3 +21,6 @@ Add items as we think of them; delete them when they are done.
   when started by hand. Before using it, set the `PA_PASSWORD` and
   `PA_API_TOKEN` secrets; once PA is back in the plan, decide whether it should
   run on every push again.
+- **Clear the Dependabot alerts.** GitHub reports 317 (22 critical) on master,
+  most likely from old lock files (`webapp/`, `old_setup/`, `docker/`). Delete
+  what is no longer used, then update the rest.
