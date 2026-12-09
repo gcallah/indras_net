@@ -1,5 +1,9 @@
+import os
+import threading
+import time
 import traceback
 from enum import Enum, auto
+from multiprocessing.connection import Listener
 from APIServer.model_api import create_model
 import lib.model as mdl
 import lib.agent as agt
@@ -14,6 +18,23 @@ class CommunicationType(Enum):
     AGENT_INFO = auto()
     GET_MODEL = auto()
     CREATE_GROUP = auto()
+    STOP = auto()
+
+
+# Each model process listens on a Unix socket named for its exec key, so
+# that any server process can reach it: a production server runs several
+# worker processes, and the one that made a model may not get the next
+# request for it. The directory is private to the user running the server.
+SOCKET_DIR = os.environ.get(
+    "INDRA_SOCKET_DIR",
+    os.path.join("/tmp" if os.path.isdir("/tmp") else os.getcwd(),
+                 f"indra_models-{os.getuid()}"))
+# A model nobody has asked about for this many seconds shuts itself down:
+IDLE_SECS = int(os.environ.get("INDRA_MODEL_IDLE_SECS", 60 * 60))
+
+
+def socket_path(exec_key):
+    return os.path.join(SOCKET_DIR, f"{exec_key}.sock")
 
 
 class Message:
@@ -56,24 +77,80 @@ def handle_message(conn, model, message):
         conn.send(model)
 
 
-def listenForMessages(conn, model):
+def open_listener(exec_key):
     """
-        The process then goes into an infinite loop listening on the pipe
+    Listen for requests about this model. A stale socket file left by a
+    model that died, or by an earlier test model, is replaced.
     """
+    os.makedirs(SOCKET_DIR, mode=0o700, exist_ok=True)
+    path = socket_path(exec_key)
+    if os.path.exists(path):
+        os.unlink(path)
+    return Listener(path, family="AF_UNIX")
+
+
+def shut_down(path):
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+    os._exit(0)
+
+
+def watch_for_idleness(path, last_used):
     while True:
-        try:
-            message = conn.recv()
-        except EOFError:  # the server closed its end: we are done
-            return
-        try:
-            handle_message(conn, model, message)
-        except Exception:
-            conn.send(ModelError(traceback.format_exc()))
+        time.sleep(min(IDLE_SECS, 60))
+        if time.monotonic() - last_used[0] > IDLE_SECS:
+            shut_down(path)
+
+
+def listenForMessages(listener, model):
+    """
+    Serve requests about our model, one connection at a time, until we
+    are told to stop or sit idle too long.
+    """
+    path = listener.address
+    last_used = [time.monotonic()]
+    threading.Thread(target=watch_for_idleness, args=(path, last_used),
+                     daemon=True).start()
+    while True:
+        with listener.accept() as conn:
+            while True:
+                try:
+                    message = conn.recv()
+                except EOFError:  # the server is done with this request
+                    break
+                last_used[0] = time.monotonic()
+                if message.type == CommunicationType.STOP:
+                    conn.send(True)
+                    shut_down(path)
+                try:
+                    handle_message(conn, model, message)
+                except Exception:
+                    conn.send(ModelError(traceback.format_exc()))
+
+
+def start_serving(conn, model):
+    """
+    Open our socket, then hand the new model back through the pipe it was
+    made over (so no request can arrive before we listen), and serve.
+    """
+    if not hasattr(model, "exec_key"):  # e.g. an error dict: no model
+        conn.send(model)
+        return
+    try:
+        listener = open_listener(model.exec_key)
+    except Exception:
+        conn.send(ModelError(traceback.format_exc()))
+        return
+    conn.send(model)
+    conn.close()
+    listenForMessages(listener, model)
 
 
 """
     Each process spawned holds the model
-    The process then waits on the parent process
+    The process then waits for the server
     to send messages with a communication type
     and responds correspondingly
 """
@@ -88,12 +165,7 @@ def createModelProcess(conn, model_id, payload, is_test):
     except Exception:
         conn.send(ModelError(traceback.format_exc()))
         return
-    """
-        The first time a process is created,
-        send it back through the pipe
-    """
-    conn.send(model)
-    listenForMessages(conn, model)
+    start_serving(conn, model)
 
 
 def createNewModel(conn, model_name):
@@ -102,5 +174,4 @@ def createNewModel(conn, model_name):
     except Exception:
         conn.send(ModelError(traceback.format_exc()))
         return
-    conn.send(model)
-    listenForMessages(conn, model)
+    start_serving(conn, model)

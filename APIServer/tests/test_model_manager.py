@@ -6,7 +6,7 @@ from unittest import TestCase
 
 import werkzeug.exceptions as wz
 
-from APIServer.model_manager import modelManager
+from APIServer.model_manager import modelManager, ModelManager
 from propargs.propargs import PropArgs
 
 from APIServer.props_api import get_props
@@ -39,6 +39,25 @@ class ModelManagerTestCase(TestCase):
         model = modelManager.run_model(model.exec_key, 2)
         self.assertEqual(model.period, 2)
         modelManager.terminate_model(model.exec_key)
+
+    def test_another_server_process_can_reach_a_model(self):
+        """
+        A production server runs several worker processes, each with its
+        own model manager: a model made by one must answer the others.
+        """
+        model = modelManager.spawn_model(model_id=BASIC_ID, payload=None)
+        other_worker = ModelManager()
+        model = other_worker.run_model(model.exec_key, 3)
+        self.assertEqual(model.period, 3)
+        self.assertEqual(modelManager.get_model(model.exec_key).period, 3)
+        other_worker.terminate_model(model.exec_key)
+        with self.assertRaises(wz.NotFound):
+            modelManager.run_model(model.exec_key, 1)
+        other_worker.exit()
+
+    def test_unknown_exec_key(self):
+        with self.assertRaises(wz.NotFound):
+            modelManager.run_model("no-such-key", 1)
 
     def test_models_use_their_props(self):
         """

@@ -1,11 +1,14 @@
 from lru import LRU
+import os
 from multiprocessing import Process, Pipe, cpu_count
+from multiprocessing.connection import Client
 import werkzeug.exceptions as wz
 from APIServer.model_process import (createModelProcess,
                                      Message,
                                      ModelError,
                                      CommunicationType,
-                                     createNewModel)
+                                     createNewModel,
+                                     socket_path)
 from db.model_db import get_model_by_id
 
 TEST_MODEL_ID = 0
@@ -36,16 +39,24 @@ class ModelManager:
         self.spawn_model(isTest=True)
 
     def terminate_model(self, exec_key=None):
-        modelProcess = None
+        """
+        Stop a model. We may not have made it (another server process
+        may have), so ask it to stop; if it is our child, also reap it.
+        """
         if exec_key is None:
-            model_tuple = self.processes.peek_last_item()
-            modelProcess = model_tuple[1]
-        else:
-            modelProcess = self.get_process(exec_key)
+            (exec_key, _) = self.processes.peek_last_item()
+        try:
+            self.request(exec_key, Message(CommunicationType.STOP))
+        except (wz.NotFound, wz.InternalServerError):
+            pass
+        if exec_key in self.processes:
+            process = self.processes[exec_key].process
             del self.processes[exec_key]
-        modelProcess.process.terminate()
-        modelProcess.process.join()
-        modelProcess.process.close()
+            process.join(timeout=1)
+            if process.is_alive():
+                process.terminate()
+                process.join()
+            process.close()
 
     """
         First step to occur after model is initialized
@@ -88,6 +99,7 @@ class ModelManager:
         if not hasattr(model, 'exec_key'):  # e.g. an error dict
             new_process.terminate()
             raise wz.NotFound(str(model))
+        parent_conn.close()  # from now on we talk over the model's socket
         self.processes[model.exec_key] = mp
         return model
 
@@ -108,44 +120,43 @@ class ModelManager:
                 f"The model failed: {result.summary()}")
         return result
 
-    def get_process(self, exec_key):
-        if (exec_key not in self.processes):
+    def request(self, exec_key, message):
+        """
+        Send `message` to the model for `exec_key`, wherever it runs, and
+        return its answer.
+        """
+        path = socket_path(exec_key)
+        try:
+            conn = Client(path, family="AF_UNIX")
+        except (FileNotFoundError, ConnectionRefusedError):
+            if os.path.exists(path):  # its process is gone
+                os.unlink(path)
             raise wz.NotFound(f"Model Key: {exec_key}, not found.")
-        return self.processes[exec_key]
+        with conn:
+            conn.send(message)
+            return self.receive(conn, exec_key)
 
     def run_model(self, exec_key, runtime):
-        modelProcess = self.get_process(exec_key)
-        message = Message(CommunicationType.RUN_MODEL, {'runtime': runtime})
-        modelProcess.parent_conn.send(message)
-        model = self.receive(modelProcess.parent_conn, exec_key)
-        return model
+        return self.request(exec_key, Message(CommunicationType.RUN_MODEL,
+                                              {'runtime': runtime}))
 
     def get_model(self, exec_key):
-        modelProcess = self.get_process(exec_key)
-        message = Message(CommunicationType.GET_MODEL)
-        modelProcess.parent_conn.send(message)
-        model = self.receive(modelProcess.parent_conn, exec_key)
-        return model
+        return self.request(exec_key, Message(CommunicationType.GET_MODEL))
 
     def get_agent(self, exec_key, agent_name):
-        modelProcess = self.get_process(exec_key)
-        message = Message(CommunicationType.AGENT_INFO,
-                          {'agent_name': agent_name})
-        modelProcess.parent_conn.send(message)
-        agent = self.receive(modelProcess.parent_conn, exec_key)
-        return agent
+        return self.request(exec_key,
+                            Message(CommunicationType.AGENT_INFO,
+                                    {'agent_name': agent_name}))
 
     def create_group(self, exec_key, jrep, group_color,
                      group_num_of_members, group_name):
-        modelProcess = self.get_process(exec_key)
-        message = Message(CommunicationType.CREATE_GROUP,
-                          {'jrep': jrep,
-                           'group_color': group_color,
-                           'group_num_of_members': group_num_of_members,
-                           'group_name' : group_name})
-        modelProcess.parent_conn.send(message)
-        model = self.receive(modelProcess.parent_conn, exec_key)
-        return model
+        return self.request(exec_key,
+                            Message(CommunicationType.CREATE_GROUP,
+                                    {'jrep': jrep,
+                                     'group_color': group_color,
+                                     'group_num_of_members':
+                                         group_num_of_members,
+                                     'group_name': group_name}))
 
     def to_json(self):
         ret_json = {}
@@ -154,7 +165,7 @@ class ModelManager:
         return ret_json
 
     def exit(self):
-        for key in self.processes.keys():
+        for key in list(self.processes.keys()):
             self.terminate_model(key)
 
 
