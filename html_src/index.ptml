@@ -6,6 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description"
     content="Indra: an open-source agent-based modeling system in Python.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Indra">
+  <meta property="og:title" content="Indra: Agent-Based Modeling in Python">
+  <meta property="og:description" content="Many simple agents, each following its own rules, and the surprising worlds they make together. Run the models in your browser.">
+  <meta property="og:url" content="https://gcallah.github.io/indras_net/">
+  <meta property="og:image" content="https://gcallah.github.io/indras_net/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Indra: agent-based modeling in Python, over a glowing net of linked jewels.">
+  <meta name="twitter:card" content="summary_large_image">
   <title>
     Indra: Agent-Based Modeling in Python
   </title>

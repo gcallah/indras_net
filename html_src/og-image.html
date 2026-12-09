@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Source for og-image.png, the 1200x630 picture shown when a link to the
+     site is shared. Built by `make og-image.png` (bin/og_image.sh), which
+     screenshots this page in headless Chrome. Colours and type follow the
+     home page's hero (style.css, body.home). -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --night: #0d1230;
+      --gold: #f4c95d;
+      --ink: #e8eaf6;
+      --ink-muted: #aab0d4;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+    body {
+      background:
+        linear-gradient(90deg, var(--night) 0%, rgba(13, 18, 48, .82) 38%,
+          rgba(13, 18, 48, 0) 72%),
+        url(../net-bg.jpg) right center / cover no-repeat,
+        var(--night);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+    .text { position: absolute; left: 84px; top: 150px; width: 640px; }
+    .eyebrow {
+      margin: 0;
+      color: var(--gold);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 6px 0 18px;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 148px;
+      line-height: 1;
+      text-shadow: 0 0 40px var(--night);
+    }
+    .lede {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.35;
+      text-shadow: 0 0 24px var(--night);
+    }
+    .foot {
+      position: absolute;
+      left: 84px;
+      bottom: 56px;
+      color: var(--ink-muted);
+      font-size: 22px;
+    }
+    .foot strong { color: var(--gold); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="text">
+    <p class="eyebrow">Agent-based modeling in Python</p>
+    <h1>Indra</h1>
+    <p class="lede">Many simple agents, each following its own rules, and the
+      surprising worlds they make together.</p>
+  </div>
+  <p class="foot"><strong>Run the models in your browser</strong>
+    · gcallah.github.io/indras_net</p>
+</body>
+</html>

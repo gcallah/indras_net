@@ -40,6 +40,10 @@ HTMLFILES = $(shell ls $(PTML_DIR)/*.ptml | sed -e 's/.ptml/.html/' | sed -e 's/
 
 local: $(HTMLFILES) $(INCS)
 
+# the picture shown when a link to the site is shared (Open Graph)
+og-image.png: $(PTML_DIR)/og-image.html net-bg.jpg
+	bin/og_image.sh $< $@
+
 %.html: $(PTML_DIR)/%.ptml $(INCS)
 		python3 $(UTILS_DIR)/html_checker.py $<
 		$(UTILS_DIR)/html_include.awk <$< >$@
