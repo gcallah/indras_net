@@ -163,10 +163,47 @@ input:focus-visible, button:focus-visible, a:focus-visible {
 }
 figure { margin: 0 0 1.2rem; }
 figcaption { color: var(--ink-muted); font-size: .9rem; margin-bottom: .6rem; }
+/* Model views: dark chart surfaces, chrome recessive, data in colour. */
 .grid-box { display: flex; justify-content: center; }
-.grid-box canvas { border-radius: .4rem; max-width: 100%; }
-.chart { width: 100%; height: auto; display: block; }
-.chart text { fill: #4a4f6a; font: 12px var(--sans); }
+.grid-frame { position: relative; line-height: 0; }
+.grid-box canvas {
+  border-radius: .75rem;
+  max-width: 100%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 12px 32px rgba(0, 0, 0, .35);
+  cursor: crosshair;
+}
+.tip, .chart-tip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(10, 14, 38, .94);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: .5rem;
+  padding: .35rem .6rem;
+  font-size: .8rem;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+}
+.tip { transform: translate(12px, -120%); }
+.chart-wrap { position: relative; }
+.chart-tip { top: .8rem; }
+.tip-head { color: var(--ink-muted); margin-bottom: .2rem; }
+.tip-row { display: flex; align-items: center; gap: .1rem; }
+.tip-row strong { margin-left: auto; padding-left: 1rem; font-variant-numeric: tabular-nums; }
+.chart { width: 100%; height: auto; display: block; cursor: crosshair; }
+.chart-surface {
+  fill: #121838;
+  stroke: rgba(255, 255, 255, .08);
+}
+.chart .gridline { stroke: rgba(232, 234, 246, .08); }
+.chart .baseline { stroke: rgba(232, 234, 246, .28); }
+.chart .crosshair { stroke: rgba(232, 234, 246, .45); stroke-dasharray: 3 3; }
+.chart .ring { stroke: #121838; stroke-width: 2; }
+.chart text { font: 12px var(--sans); }
+.chart .tick { fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.chart .end-label { fill: var(--ink); font-size: 12px; }
+.chart .end-value { fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .legend {
   list-style: none;
   padding: 0;
@@ -183,7 +220,7 @@ figcaption { color: var(--ink-muted); font-size: .9rem; margin-bottom: .6rem; }
   border-radius: 50%;
   margin-right: .4rem;
   vertical-align: -.05rem;
-  border: 1px solid rgba(255, 255, 255, .5);
+  border: 1px solid rgba(255, 255, 255, .25);
 }
 .log summary { cursor: pointer; color: var(--ink-muted); }
 .log pre { max-height: 22rem; overflow: auto; font-size: .8rem; color: var(--ink-muted); }

@@ -168,7 +168,7 @@ firefly_grps = {
     OFF_GRP: {
         mdl.MBR_ACTION: firefly_action,
         mdl.NUM_MBRS: DEF_NUM_FIREFLY,
-        mdl.COLOR: acts.BLACK,
+        mdl.COLOR: acts.GRAY,
         mdl.MBR_CREATOR: create_firefly,
     },
     ON_GRP: {
