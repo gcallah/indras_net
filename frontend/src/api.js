@@ -1,9 +1,16 @@
 // Everything the app knows about a model comes from the Indra API server
 // (APIServer/api_endpoints.py). Its address can be set with ?api=URL; the
-// choice is remembered in localStorage.
+// choice is remembered in localStorage. Otherwise a page served from this
+// machine (npm run dev, vite preview) uses a local server, and the published
+// site uses the one on PythonAnywhere.
 
 const KEY = "indra-api";
-export const DEFAULT_API = "http://127.0.0.1:8000";
+export const LOCAL_API = "http://127.0.0.1:8000";
+export const PUBLIC_API = "https://indrasnetabm.pythonanywhere.com";
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]", ""];
+export const DEFAULT_API = LOCAL_HOSTS.includes(window.location.hostname)
+  ? LOCAL_API
+  : PUBLIC_API;
 
 export function initialApi() {
   const fromUrl = new URLSearchParams(window.location.search).get("api");

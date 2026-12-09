@@ -10,9 +10,6 @@ Add items as we think of them; delete them when they are done.
   replaces it; `TandonDevOps/IndraFrontend` is React Native, not for the web.
   Delete `webapp/` and its make targets, which should also clear most of the
   Dependabot alerts.
-- **Point the runner at the PA API by default**, so visitors to the site can
-  run models without starting a server (today they add
-  `?api=https://indrasnetabm.pythonanywhere.com`).
 - **Fix engine bugs the model ports turned up** (in `lib/`):
   - `Agent.get()` never returns its value.
   - `constrain_x`/`constrain_y` allow `width`/`height` themselves, one cell
