@@ -202,7 +202,6 @@ class Env(spc.Space):
             {"group_name": #agents_to_create}
         """
         for grp_nm in self.womb:
-            print(f"Going to add {self.womb[grp_nm]} members to {grp_nm}")
             grp = self.members[grp_nm]
             num_to_add = self.womb[grp_nm]
             mbr_num = grp.num_mbrs_ever
@@ -212,6 +211,10 @@ class Env(spc.Space):
                 self.place_member(new_agent)
                 num_to_add -= 1
                 mbr_num += 1
+            # so the next baby gets a fresh name:
+            grp.num_mbrs_ever = mbr_num
+        # Everyone waiting has been born: don't bear them again next period.
+        self.womb = {}
 
     def handle_pop_hist(self):
         self.pop_hist.add_period()

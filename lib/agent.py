@@ -371,7 +371,7 @@ class Agent(object):
                 print("I'm " + self.name
                       + " and I have no action!")
         else:
-            self.active = False
+            self.die()
         return acted, moved
 
     def __add__(self, other):
@@ -405,6 +405,17 @@ class Agent(object):
         return self.active
 
     def die(self):
+        """
+        A dead agent stops acting and leaves the grid, freeing its cell.
+        (Its group drops it the next time the group acts.)
+        """
+        if self.is_located():
+            import lib.actions as acts
+            model = acts.get_model()
+            env = model.env if model is not None else None
+            if (env is not None
+                    and env.locations.get(str(tuple(self.pos))) == self.name):
+                env.remove_location(tuple(self.pos))
         self.duration = 0
         self.pos = None
         self.active = False

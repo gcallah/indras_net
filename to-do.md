@@ -17,11 +17,6 @@ Add items as we think of them; delete them when they are done.
     off the grid, when placing and moving agents. (Region corners rely on
     this: regions are half-open, so their far corner is one past the grid.)
   - `get_x_hood`, `get_y_hood` and `get_row_hood` don't centre on the agent.
-- Fix Predator and Prey (wolfsheep), which was broken before the neighbourhood
-  fix and is broken differently after it: wolves eat any neighbour, wolves
-  included; `Agent.die()` leaves the body on the grid and in the counts, so
-  the grid fills up; and wolves multiply without limit once they eat only
-  sheep. Since the fix, sheep drop to a handful within a few periods.
   - `consec_place_members` starts every group at (0, 0).
   - Restoring a model from JSON fails: `Agent.from_json` reads an `action`
     key that `to_json` never writes, and `Model.__init__` takes no

@@ -1,3 +1,14 @@
+"""
+Predator and prey: wolves hunt sheep in a meadow.
+
+Sheep live out a natural lifespan and bear a lamb every so often, but
+only when they have room to graze, so the meadow holds only so many.
+Wolves run on energy: they burn one unit each period, gain some from
+every sheep they eat, starve when it runs out, and only breed when they
+are well fed.
+When sheep are plentiful the wolves thrive; as the wolves thin the
+flock they begin to starve, and the sheep recover: the populations cycle.
+"""
 import lib.actions as acts
 import lib.model as mdl
 
@@ -6,93 +17,87 @@ TIME_TO_REPRO = "time_to_repr"
 WOLF_GRP_NM = "wolf"
 SHEEP_GRP_NM = "sheep"
 
-# Constants for the model
-TOO_CROWDED = 6
-CROWDING_EFFECT = 1
-MAX_ENERGY = 3
+# Defaults for the things a user can set (see props/wolfsheep.props.json):
+WOLF_TIME_TO_REPRO = 8
+SHEEP_TIME_TO_REPRO = 6
+PREY_DIST = 1
 
-# Can be changed by user
-DEFAULT_TIME_TO_REPRO = 5
-WOLF_TIME_TO_REPRO = 4
-SHEEP_TIME_TO_REPRO = 7
-PREY_DIST = 8
+# Fixed parts of the model:
+SHEEP_LIFESPAN = 25
+WOLF_START_ENERGY = 12
+WOLF_MAX_ENERGY = 24
+ENERGY_PER_SHEEP = 3
+WOLF_FED = 10          # a wolf needs this much energy to breed
+BIRTH_COST = 6         # energy a wolf spends on a cub
+# A sheep grazes GRAZE_SIZE cells around it, and only raises a lamb
+# if no more than GRAZE_LIMIT other animals share its grazing:
+GRAZE_SIZE = 2
+GRAZE_LIMIT = 1
 
 
-def is_agent_dead(agent, **kwargs):
-    # Die if the agent runs out of duration
-    if agent.duration <= 0:
-        agent.die()
-        return True
+def repro_period(agent):
+    if agent.prim_group_nm() == WOLF_GRP_NM:
+        return acts.get_prop("repr_wolves", WOLF_TIME_TO_REPRO)
+    return acts.get_prop("repr_sheep", SHEEP_TIME_TO_REPRO)
 
 
 def reproduce(agent, reproduction_period, **kwargs):
-    # Check if it is time to produce
-    if agent.get_attr(TIME_TO_REPRO) == 0:
-        if acts.DEBUG.debug:
-            print(str(agent.name) + " is having a baby!")
-
-        # Create babies: need group name here!
+    """
+    Count down to the next birth; at zero, put a baby in the womb
+    (it is born at the end of the period) and start counting again.
+    """
+    ttr = agent.get_attr(TIME_TO_REPRO)
+    if ttr is None:
+        ttr = reproduction_period
+    ttr -= 1
+    born = ttr <= 0
+    if born:
         acts.get_model().add_child(agent.prim_group_nm())
+        ttr = reproduction_period
+    agent.set_attr(TIME_TO_REPRO, ttr)
+    return born
 
-        # Reset ttr
-        agent.set_attr(TIME_TO_REPRO, reproduction_period)
+
+def is_sheep(agent):
+    return agent.prim_group_nm() == SHEEP_GRP_NM and agent.is_active()
 
 
 def eat_sheep(agent, **kwargs):
-    prey = acts.get_neighbor(agent=agent, size=PREY_DIST)
-
+    """
+    Eat one sheep within reach, if there is one.
+    """
+    prey = acts.get_neighbor(agent, pred=is_sheep,
+                             size=acts.get_prop("prey_dist", PREY_DIST))
     if prey is not None:
         if acts.DEBUG.debug:
-            print(str(agent) + " is eating " + str(prey))
-
-        agent.duration += min(prey.duration, MAX_ENERGY)
+            print(f"{agent} is eating {prey}")
+        agent.duration = min(agent.duration + ENERGY_PER_SHEEP,
+                             WOLF_MAX_ENERGY)
         prey.die()
-
-    else:
-        agent.duration /= 2
-
-
-def handle_ttr(agent, **kwargs):
-    """
-    This function adjusts the time to reproduce for a wolf or a sheep.
-    An individual gets this parameter from its species.
-    """
-    if agent.get_attr(TIME_TO_REPRO) is None:
-        if agent.prim_group_nm() == WOLF_GRP_NM:
-            agent.set_attr(TIME_TO_REPRO, WOLF_TIME_TO_REPRO)
-        elif agent.prim_group_nm() == SHEEP_GRP_NM:
-            agent.set_attr(TIME_TO_REPRO, SHEEP_TIME_TO_REPRO)
-        else:
-            agent.set_attr(TIME_TO_REPRO, DEFAULT_TIME_TO_REPRO)
-    # Decrease ttr
-    agent.set_attr(TIME_TO_REPRO, agent.get_attr(TIME_TO_REPRO) - 1)
+    return prey
 
 
 def sheep_action(agent, **kwargs):
     """
     This is what a sheep does every period.
+    (The engine takes a period off its life before it acts.)
     """
-    if is_agent_dead(agent):
-        return acts.DONT_MOVE
-    handle_ttr(agent)
-    if acts.get_num_of_neighbors(agent, size=10) > TOO_CROWDED:
-        agent.duration -= CROWDING_EFFECT
-    # Reproduce if it is the right time
-    reproduce(agent, SHEEP_TIME_TO_REPRO)
+    crowd = acts.get_num_of_neighbors(agent, exclude_self=True,
+                                      size=GRAZE_SIZE)
+    if crowd <= GRAZE_LIMIT:
+        reproduce(agent, repro_period(agent))
     return acts.MOVE
 
 
 def wolf_action(agent, **kwargs):
-    if is_agent_dead(agent):
-        return acts.DONT_MOVE
+    """
+    This is what a wolf does every period.
+    Its duration is its energy: the engine takes one unit before it acts.
+    """
     eat_sheep(agent)
-    # Handle time to reproduce attribute
-    handle_ttr(agent)
-    # Check neighbor count
-    if acts.get_num_of_neighbors(agent, size=10) > TOO_CROWDED:
-        agent.duration -= CROWDING_EFFECT
-    # Reproduce if it is the right time
-    reproduce(agent, WOLF_TIME_TO_REPRO)
+    if agent.duration >= WOLF_FED:
+        if reproduce(agent, repro_period(agent)):
+            agent.duration -= BIRTH_COST
     return acts.MOVE
 
 
@@ -100,14 +105,16 @@ def create_sheep(name, i, action=sheep_action, **kwargs):
     """
     Create a new sheep.
     """
-    return acts.create_agent(name, i, action=action, **kwargs)
+    return acts.create_agent(name, i, action=action,
+                             duration=SHEEP_LIFESPAN, **kwargs)
 
 
 def create_wolf(name, i, action=wolf_action, **kwargs):
     """
-    Create a new sheep.
+    Create a new wolf.
     """
-    return acts.create_agent(name, i, action=action, **kwargs)
+    return acts.create_agent(name, i, action=action,
+                             duration=WOLF_START_ENERGY, **kwargs)
 
 
 wolfsheep_grps = {
@@ -128,23 +135,8 @@ wolfsheep_grps = {
 
 class WolfSheep(mdl.Model):
     """
-    This class should just create a basic model that runs, has
-    some agents that move around, and allows us to test if
-    the system as a whole is working.
-    It turns out that so far, we don't really need to subclass anything!
+    Wolves and sheep: the rules are all in the agents' actions.
     """
-
-    def handle_props(self, props):
-        super().handle_props(props)
-        prey_dist = self.props.get("prey_dist")
-        wolf_time_to_repro = self.props.get("repr_wolves")
-        sheep_time_to_repro = self.props.get("repr_sheep")
-        self.grp_struct[WOLF_GRP_NM]["prey_dist"] = prey_dist
-        self.grp_struct[WOLF_GRP_NM]["wolf_time_to_repro"] = wolf_time_to_repro
-        self.grp_struct[SHEEP_GRP_NM]["prey_dist"] = prey_dist
-        self.grp_struct[SHEEP_GRP_NM][
-            "sheep_time_to_repro"
-        ] = sheep_time_to_repro
 
 
 def create_model(serial_obj=None, props=None, create_for_test=False):

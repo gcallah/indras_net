@@ -14,36 +14,36 @@
     "lowval": 2
   },
   "prey_dist": {
-    "val": 8,
-    "question": "How close must a sheep be to a wolf to be eaten?",
+    "val": 1,
+    "question": "How close must a sheep be for a wolf to catch it?",
     "atype": "INT",
     "hival": 10,
     "lowval": 1
   },
   "num_sheep": {
-    "val": 25,
+    "val": 60,
     "question": "How many sheep do you want?",
     "atype": "INT",
-    "hival": 100,
+    "hival": 500,
     "lowval": 1
   },
   "num_wolves": {
-    "val": 20,
+    "val": 10,
     "question": "How many wolves do you want?",
     "atype": "INT",
     "hival": 100,
     "lowval": 1
   },
   "repr_sheep": {
-    "val": 20,
-    "question": "What is reproduction period for sheep?",
+    "val": 6,
+    "question": "How many periods between a sheep's lambs?",
     "atype": "INT",
     "hival": 100,
     "lowval": 1
   },
   "repr_wolves": {
-    "val": 5,
-    "question": "What is reproduction period for wolves?",
+    "val": 8,
+    "question": "How many periods between a well-fed wolf's cubs?",
     "atype": "INT",
     "hival": 100,
     "lowval": 1
