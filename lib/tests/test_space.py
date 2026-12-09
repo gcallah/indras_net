@@ -383,6 +383,14 @@ class SpaceTestCase(TestCase):
         self.assertEqual(len(space.get_moore_hood(agents[far])), 3)
         self.assertEqual(len(space.get_moore_hood(agents[(0, 5)])), 5)
 
+    def test_random_placement_fills_every_cell(self):
+        # Random guesses rarely hit the last free cells; placement must
+        # still find them rather than claim the space is full.
+        space = Space("crowded space")
+        for i in range(DEF_WIDTH * DEF_HEIGHT):
+            space += Agent(f"crowd {i}")
+        self.assertTrue(space.is_full())
+
     def test_vonneumann_hood(self):
         block = [(x, y) for x in range(2, 9) for y in range(2, 9)]
         space, agents = self.fill_space(block)

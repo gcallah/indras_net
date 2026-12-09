@@ -438,10 +438,14 @@ class Space(grp.Group):
             raise (SpaceFull(ALL_FULL))
 
         if attempts > MAX_PLACE_ATTEMPTS:
-            # we should create a better exception here, but this will work for
-            # now:
-            print(ALL_FULL, "attempts=", attempts)
-            raise (SpaceFull(ALL_FULL))
+            if max_move is None and xy is None:
+                # Random guesses keep landing on taken cells, but the grid
+                # isn't full: pick one of the empty cells instead.
+                xy = random.choice(self.empty_cells())
+            else:
+                # The neighborhood within max_move may be full.
+                print(ALL_FULL, "attempts=", attempts)
+                raise (SpaceFull(ALL_FULL))
 
         if not agt.is_group(mbr):
             if xy is not None:
@@ -476,6 +480,13 @@ class Space(grp.Group):
         super().__iadd__(other)
         self.place_member(other)
         return self
+
+    def empty_cells(self):
+        """
+        Every (x, y) in the grid with no member on it.
+        """
+        return [(x, y) for x in range(self.width) for y in range(self.height)
+                if not self.is_occupied(x, y)]
 
     def add_location(self, x, y, member):
         """
