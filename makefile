@@ -174,6 +174,11 @@ prod_container: $(DOCKER_DIR)/Deployable $(REQ_DIR)/requirements.txt
 	docker system prune -f
 	docker build -t $(DOCKER_USER)/$(REPO) --no-cache --build-arg repo=$(REPO) -f $(DOCKER_DIR)/Deployable .
 
+# deploy master to PythonAnywhere (see deploy.sh); CI runs this after the
+# tests pass on a push to master
+deploy: FORCE
+	./deploy.sh
+
 # deploy prod containerr
 deploy_container: prod_container
 	docker push $(DOCKER_USER)/$(REPO):latest

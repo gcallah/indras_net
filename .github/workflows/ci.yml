@@ -13,6 +13,10 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 3.13 is what PythonAnywhere runs; 3.14 is what we develop on.
+        python-version: ["3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,7 +24,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.14"
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: |
             requirements.txt
@@ -37,24 +41,39 @@ jobs:
       - name: Run tests
         run: make all_tests
 
-  # Deploys to PythonAnywhere: deploy.sh SSHes in and runs rebuild.sh there.
-  # Manual only (Actions -> CI -> Run workflow) while PA deployment is on hold;
-  # it needs the PA_PASSWORD and PA_API_TOKEN secrets.
+  # Deploys master to PythonAnywhere once the tests pass: `make deploy`
+  # runs deploy.sh, which SSHes in to pull and install packages, reloads
+  # the web app through the PA API and checks that the API answers.
+  # Secrets: PA_SSH_KEY (a deploy key authorized on the PA account) and
+  # PA_API_TOKEN.
   deploy:
     needs: test
     if: >-
-      github.event_name == 'workflow_dispatch'
-      && github.ref == 'refs/heads/master'
+      github.ref == 'refs/heads/master'
+      && (github.event_name == 'push'
+          || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     concurrency: deploy
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install sshpass
-        run: sudo apt-get update && sudo apt-get install -y sshpass
+      - name: Install the SSH key
+        env:
+          PA_SSH_KEY: ${{ secrets.PA_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$PA_SSH_KEY" > ~/.ssh/pa_deploy
+          chmod 600 ~/.ssh/pa_deploy
+          cp .github/pa_known_hosts ~/.ssh/known_hosts
+          cat >> ~/.ssh/config <<'CONFIG'
+          Host pa-indras
+              HostName ssh.pythonanywhere.com
+              User IndrasNetABM
+              IdentityFile ~/.ssh/pa_deploy
+              IdentitiesOnly yes
+          CONFIG
 
       - name: Deploy
         env:
-          SSHPASS: ${{ secrets.PA_PASSWORD }}
           PA_API_TOKEN: ${{ secrets.PA_API_TOKEN }}
-        run: ./deploy.sh
+        run: make deploy

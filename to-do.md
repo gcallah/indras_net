@@ -1,7 +1,8 @@
 # To Do
 
 The API runs on PythonAnywhere (PA) at https://indrasnetabm.pythonanywhere.com
-(account IndrasNetABM), deployed by hand so far.
+(account IndrasNetABM). CI deploys every push to master that passes the
+tests (`make deploy` runs `deploy.sh`; it works from a checkout too).
 
 Add items as we think of them; delete them when they are done.
 
@@ -28,10 +29,6 @@ Add items as we think of them; delete them when they are done.
 - **Minesweeper in the browser.** It needs a human player: a click endpoint,
   the count of adjacent bombs for each opened cell, and win/lose state in the
   model's JSON. Until then it isn't offered.
-- **Scripted PA deploy, then CI/CD:** `deploy.sh` still targets the old
-  `IndraABM` account by password. Rewrite it for IndrasNetABM (SSH key, host
-  `pa-indras`): pull, `pip install -r requirements.txt`, reload through the PA
-  API; add `make deploy`; later run it from the CI deploy job.
 - **Clear the Dependabot alerts.** GitHub reports 317 (22 critical) on master,
   most likely from old lock files (`webapp/`, `old_setup/`, `docker/`). Delete
   what is no longer used, then update the rest.
