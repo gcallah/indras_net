@@ -1,6 +1,6 @@
 #!/bin/bash
 # Renders an HTML page to a 1200x630 PNG with headless Chrome: the size
-# Open Graph (link preview) images use. Run by `make og-image.png`.
+# Open Graph (link preview) images use. Run by `make images/og-image.png`.
 # Usage: og_image.sh <source.html> <output.png>
 set -euo pipefail
 
