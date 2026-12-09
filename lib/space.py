@@ -591,11 +591,17 @@ class Space(grp.Group):
                             size=1):
         """
         Takes in an agent and returns a Group of its
-        Von Neumann neighbors.
-        `hood_size` is unused at present, but we should use it!
+        Von Neumann neighbors: those within `size` steps along the axes.
         """
-        vonneumann_hood = (self.get_x_hood(agent, width=size)
-                           + self.get_y_hood(agent, height=size))
+        (x, y) = (agent.get_x(), agent.get_y())
+
+        def in_diamond(nbor):
+            return (abs(nbor.get_x() - x) + abs(nbor.get_y() - y) <= size
+                    and (pred is None or pred(nbor)))
+
+        vonneumann_hood = self.get_moore_hood(agent, pred=in_diamond,
+                                              size=size)
+        vonneumann_hood.name = gen_temp_grp_nm("Von Neumann neighbors")
         if agent.get("save_neighbors", False):
             agent.neighbors = vonneumann_hood
         return vonneumann_hood
@@ -772,7 +778,10 @@ def region_factory(space=None, NW=None, NE=None, SW=None,
                                                                 center=center,
                                                                 size=size)
 
-    if region_name in region_dict:
+    # A cached region only serves the space it was made for: a model made
+    # later in the same process has a new space.
+    if (region_name in region_dict
+            and region_dict[region_name].space is space):
         return region_dict[region_name]
     else:
         new_reg = Region(space=space, NW=NW, NE=NE, SW=SW, SE=SE,
@@ -834,10 +843,13 @@ class Region():
                 raise TypeError("center of a region must be a tuple.")
             if not isinstance(size, int) and not isinstance(size, float):
                 raise TypeError("size of a region must be a scalar.")
-            self.NW = (center[X] - size, center[Y] + size)
-            self.NE = (center[X] + size, center[Y] + size)
+            # Regions are half-open: they hold x in [SW.x, NE.x) and
+            # y in [SW.y, NE.y), so the far corners sit one past the last
+            # cell, which is center + size.
+            self.NW = (center[X] - size, center[Y] + size + 1)
+            self.NE = (center[X] + size + 1, center[Y] + size + 1)
             self.SW = (center[X] - size, center[Y] - size)
-            self.SE = (center[X] + size, center[Y] - size)
+            self.SE = (center[X] + size + 1, center[Y] - size)
             self.center = center
             self.size = size
         else:
@@ -918,10 +930,10 @@ class Region():
         """
         if DEBUG.debug2_lib:
             print("calling _load_agents in space.py")
-        for y in range(self.height):
-            y_coord = self.SW[Y] + y + 1
-            for x in range(self.width):
-                x_coord = self.SW[X] + x
+        low_x = min(self.NW[X], self.SW[X])
+        low_y = min(self.NW[Y], self.SW[Y])
+        for y_coord in range(low_y, low_y + self.height):
+            for x_coord in range(low_x, low_x + self.width):
                 if (x_coord, y_coord) == self.center and exclude_self is True:
                     continue
                 potential_neighbor = self.space.get_agent_at(x_coord,

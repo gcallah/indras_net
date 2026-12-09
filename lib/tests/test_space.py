@@ -341,6 +341,69 @@ class SpaceTestCase(TestCase):
             hood = space.get_vonneumann_hood(self.test_agent)
             self.assertTrue(self.test_agent4.name not in hood)
 
+    def fill_space(self, cells):
+        """
+        A fresh space with an agent on each of `cells`; returns
+        the space and a dict from cell to agent.
+        """
+        space = Space("neighbor space")
+        agents = {}
+        for (x, y) in cells:
+            agent = Agent(f"agent at {x},{y}")
+            space += agent
+            space.place_member(mbr=agent, xy=(x, y))
+            agents[(x, y)] = agent
+        return space, agents
+
+    def hood_cells(self, hood):
+        return {(agent.get_x(), agent.get_y()) for agent in hood.members.values()}
+
+    def test_moore_hood_is_all_eight_cells(self):
+        block = [(x, y) for x in range(3, 8) for y in range(3, 8)]
+        space, agents = self.fill_space(block)
+        hood = space.get_moore_hood(agents[(5, 5)])
+        expected = {(x, y) for x in range(4, 7) for y in range(4, 7)}
+        self.assertEqual(self.hood_cells(hood), expected - {(5, 5)})
+        hood = space.get_moore_hood(agents[(5, 5)], include_self=True)
+        self.assertEqual(self.hood_cells(hood), expected)
+
+    def test_moore_hood_size_two(self):
+        block = [(x, y) for x in range(2, 9) for y in range(2, 9)]
+        space, agents = self.fill_space(block)
+        hood = space.get_moore_hood(agents[(5, 5)], size=2)
+        self.assertEqual(len(hood), 24)
+
+    def test_moore_hood_at_edges(self):
+        # Every cell but the middle one: a space refuses to be filled.
+        block = [(x, y) for x in range(DEF_WIDTH) for y in range(DEF_HEIGHT)
+                 if (x, y) != (DEF_WIDTH // 2, DEF_HEIGHT // 2)]
+        space, agents = self.fill_space(block)
+        self.assertEqual(len(space.get_moore_hood(agents[(0, 0)])), 3)
+        far = (DEF_WIDTH - 1, DEF_HEIGHT - 1)
+        self.assertEqual(len(space.get_moore_hood(agents[far])), 3)
+        self.assertEqual(len(space.get_moore_hood(agents[(0, 5)])), 5)
+
+    def test_vonneumann_hood(self):
+        block = [(x, y) for x in range(2, 9) for y in range(2, 9)]
+        space, agents = self.fill_space(block)
+        hood = space.get_vonneumann_hood(agents[(5, 5)])
+        self.assertEqual(self.hood_cells(hood),
+                         {(4, 5), (6, 5), (5, 4), (5, 6)})
+        self.assertEqual(len(space.get_vonneumann_hood(agents[(5, 5)],
+                                                       size=2)), 12)
+
+    def test_regions_follow_their_space(self):
+        """
+        A model made later in the same process gets a new space;
+        neighbors must come from that space, not a cached old one.
+        """
+        old_space, old_agents = self.fill_space([(5, 5), (5, 6)])
+        self.assertEqual(len(old_space.get_moore_hood(old_agents[(5, 5)])),
+                         1)
+        new_space, new_agents = self.fill_space([(5, 5), (4, 4), (6, 6)])
+        hood = new_space.get_moore_hood(new_agents[(5, 5)])
+        self.assertEqual(self.hood_cells(hood), {(4, 4), (6, 6)})
+
     """
     Tests for regions
     """
@@ -372,18 +435,18 @@ class SpaceTestCase(TestCase):
     def test_two_Region_initialization(self):
         space = Space("test space")
         test_reg = Region(space,center=(5,5),size=2)
-        self.assertTrue(test_reg.NW == (3,7))
-        self.assertTrue(test_reg.NE == (7,7))
+        self.assertTrue(test_reg.NW == (3,8))
+        self.assertTrue(test_reg.NE == (8,8))
         self.assertTrue(test_reg.SW == (3,3))
-        self.assertTrue(test_reg.SE == (7,3))
+        self.assertTrue(test_reg.SE == (8,3))
 
     def test_three_Region_initialization(self):
         space = Space("test space")
         test_reg = Region(space,center=(3,3),size=2)
-        self.assertTrue(test_reg.NW == (1,5))
-        self.assertTrue(test_reg.NE == (5,5))
+        self.assertTrue(test_reg.NW == (1,6))
+        self.assertTrue(test_reg.NE == (6,6))
         self.assertTrue(test_reg.SW == (1,1))
-        self.assertTrue(test_reg.SE == (5,1))
+        self.assertTrue(test_reg.SE == (6,1))
         # check to make sure it correctly bounds when the region
         # given is larger than the space
         test_reg2 = Region(space,center=(3,3),size=100)

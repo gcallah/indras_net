@@ -12,12 +12,11 @@ Add items as we think of them; delete them when they are done.
   without starting a server. Until then the runner needs `make api` on the
   visitor's own machine.
 - **Fix engine bugs the model ports turned up** (in `lib/`):
-  - `acts.get_neighbors` returns the wrong Moore neighbourhood: for (5, 5) on
-    a full grid it gave only (4, 5), (4, 6) and (5, 6). Segregation, firefly,
-    wolfsheep and money use it.
   - `Agent.get()` never returns its value.
   - `constrain_x`/`constrain_y` allow `width`/`height` themselves, one cell
-    off the grid.
+    off the grid, when placing and moving agents. (Region corners rely on
+    this: regions are half-open, so their far corner is one past the grid.)
+  - `get_x_hood`, `get_y_hood` and `get_row_hood` don't centre on the agent.
   - `consec_place_members` starts every group at (0, 0).
   - Restoring a model from JSON fails: `Agent.from_json` reads an `action`
     key that `to_json` never writes, and `Model.__init__` takes no
