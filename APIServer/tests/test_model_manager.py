@@ -19,7 +19,7 @@ BASIC_ID = 0
 NO_SUCH_MODEL = 999
 # Every active model, so we can check that each one uses the props it is given:
 ACTIVE_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17,
-              18, 19, 20, 21, 22]
+              18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
 # Props that make the basic model raise an exception while it is created:
 BAD_PROPS = {"grid_height": {"val": "abc"}, "grid_width": {"val": None}}
 

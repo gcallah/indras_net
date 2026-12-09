@@ -1,0 +1,37 @@
+{
+  "grid_height": {
+    "val": 30,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "grid_width": {
+    "val": 30,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "pct_blue": {
+    "val": 0.5,
+    "question": "What share of voters should start out voting Blue?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "change_vote_if_tied": {
+    "val": false,
+    "question": "Should a voter whose 8 neighbours split 4-4 switch parties?",
+    "atype": "BOOL"
+  },
+  "award_close_calls_to_loser": {
+    "val": false,
+    "question": "Should a 5-4 split (counting the voter) go to the side with 4?",
+    "atype": "BOOL"
+  },
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  }
+}

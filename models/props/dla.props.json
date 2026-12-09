@@ -1,0 +1,46 @@
+{
+  "grid_height": {
+    "val": 60,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 120,
+    "lowval": 20
+  },
+  "grid_width": {
+    "val": 60,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 120,
+    "lowval": 20
+  },
+  "num_wanderers": {
+    "val": 300,
+    "question": "How many wandering particles should there be?",
+    "atype": "INT",
+    "hival": 2000,
+    "lowval": 1
+  },
+  "steps_per_period": {
+    "val": 2,
+    "question": "How many random steps should each wanderer take per period?",
+    "atype": "INT",
+    "hival": 50,
+    "lowval": 1
+  },
+  "stickiness": {
+    "val": 1.0,
+    "question": "What is the probability that a wanderer touching the cluster sticks to it?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.01
+  },
+  "replace_wanderers": {
+    "val": 1,
+    "question": "Release a new wanderer each time one sticks?",
+    "atype": "BOOL"
+  },
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  }
+}

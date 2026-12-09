@@ -1,6 +1,7 @@
 # To Do
 
-Current focus: improving Indra locally. Deployment to PythonAnywhere (PA) is on hold.
+The API runs on PythonAnywhere (PA) at https://indrasnetabm.pythonanywhere.com
+(account IndrasNetABM), deployed by hand so far.
 
 Add items as we think of them; delete them when they are done.
 
@@ -8,9 +9,9 @@ Add items as we think of them; delete them when they are done.
   replaces it; `TandonDevOps/IndraFrontend` is React Native, not for the web.
   Delete `webapp/` and its make targets, which should also clear most of the
   Dependabot alerts.
-- **Host the API somewhere public**, so visitors to the site can run models
-  without starting a server. Until then the runner needs `make api` on the
-  visitor's own machine.
+- **Point the runner at the PA API by default**, so visitors to the site can
+  run models without starting a server (today they add
+  `?api=https://indrasnetabm.pythonanywhere.com`).
 - **Fix engine bugs the model ports turned up** (in `lib/`):
   - `Agent.get()` never returns its value.
   - `constrain_x`/`constrain_y` allow `width`/`height` themselves, one cell
@@ -27,10 +28,15 @@ Add items as we think of them; delete them when they are done.
 - **Minesweeper in the browser.** It needs a human player: a click endpoint,
   the count of adjacent bombs for each opened cell, and win/lose state in the
   model's JSON. Until then it isn't offered.
-- **PA deploy:** the deploy job in `.github/workflows/ci.yml` now runs only
-  when started by hand. Before using it, set the `PA_PASSWORD` and
-  `PA_API_TOKEN` secrets; once PA is back in the plan, decide whether it should
-  run on every push again.
+- **Scripted PA deploy, then CI/CD:** `deploy.sh` still targets the old
+  `IndraABM` account by password. Rewrite it for IndrasNetABM (SSH key, host
+  `pa-indras`): pull, `pip install -r requirements.txt`, reload through the PA
+  API; add `make deploy`; later run it from the CI deploy job.
 - **Clear the Dependabot alerts.** GitHub reports 317 (22 critical) on master,
   most likely from old lock files (`webapp/`, `old_setup/`, `docker/`). Delete
   what is no longer used, then update the rest.
+- **More models from the NetLogo Models Library**
+  (https://ccl.northwestern.edu/netlogo/models/), next simplest first:
+  Termites, Heatbugs, Traffic Basic, Ethnocentrism, Daisyworld, Sugarscape,
+  spatial Prisoner's Dilemma, Ants, Percolation, Slime. Write each from the
+  idea (the library is CC BY-NC-SA) and credit the NetLogo model.

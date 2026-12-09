@@ -196,5 +196,68 @@
         "name": "Emergent Paths",
         "package": "models",
         "module": "paths"
+    },
+    {
+        "active": true,
+        "doc": "Voters on a grid each adopt the majority view of their neighbourhood, and from a random start they quickly sort into solid blocks of one party. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 23,
+        "name": "Voting",
+        "package": "models",
+        "module": "voting"
+    },
+    {
+        "active": true,
+        "doc": "A rumour starts with one person; each period everyone who has heard it tells a random neighbour, and the number who know traces an S-shaped curve. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 24,
+        "name": "Rumor Mill",
+        "package": "models",
+        "module": "rumor_mill"
+    },
+    {
+        "active": true,
+        "doc": "Three species each beat one rival and lose to the other, and their cyclic competition forms rotating waves that keep all three alive. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 25,
+        "name": "Rock Paper Scissors",
+        "package": "models",
+        "module": "rock_paper_scissors"
+    },
+    {
+        "active": true,
+        "doc": "Spins on a grid flip by the Metropolis rule: below the critical temperature domains of aligned spins grow until one direction dominates; above it they stay mixed. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 26,
+        "name": "Ising Magnet",
+        "package": "models",
+        "module": "ising"
+    },
+    {
+        "active": true,
+        "doc": "Brian Silverman's three-state cellular automaton: cells fire, rest and switch off, and a random start breaks up into gliders streaking across the grid. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 27,
+        "name": "Brian's Brain",
+        "package": "models",
+        "module": "brians_brain"
+    },
+    {
+        "active": true,
+        "doc": "Particles wander at random and stick when they touch a growing cluster, which branches into fractal, tree-like arms. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 28,
+        "name": "Diffusion Limited Aggregation",
+        "package": "models",
+        "module": "dla"
+    },
+    {
+        "active": true,
+        "doc": "A virus spreads through a wandering population; the sick recover to temporary immunity or die, tracing the classic epidemic curve and its later waves. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 29,
+        "name": "Virus",
+        "package": "models",
+        "module": "virus"
     }
 ]

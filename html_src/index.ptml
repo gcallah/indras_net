@@ -77,8 +77,9 @@
         <p class="muted">
           Each model is a short Python program built on Indra's engine.
           <a href="run/">Run any of them</a> in your browser, through the
-          Indra API, along with thirteen more: Conway's Game of Life,
-          Wolfram's cellular automata, flocking birds, bacteria, a sandpile,
+          Indra API, along with twenty more: Conway's Game of Life,
+          Wolfram's cellular automata, flocking birds, an epidemic, a magnet,
+          a spreading rumour, rock-paper-scissors spirals, a growing crystal,
           financial market cycles, a babysitting co-op and others.
         </p>
 

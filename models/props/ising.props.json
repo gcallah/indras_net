@@ -1,0 +1,41 @@
+{
+  "grid_height": {
+    "val": 40,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "grid_width": {
+    "val": 40,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "temperature": {
+    "val": 2.0,
+    "question": "What temperature? (The critical temperature is about 2.27: below it the spins line up, above it they stay mixed.)",
+    "atype": "DBL",
+    "hival": 5.0,
+    "lowval": 0.1
+  },
+  "initial_up": {
+    "val": 0.5,
+    "question": "What fraction of spins should start pointing up? (0.5 is a random start; 1.0 is all up.)",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "field": {
+    "val": 0.0,
+    "question": "What outside magnetic field? (Positive favors up spins, negative favors down; 0 is no field.)",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": -1.0
+  },
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  }
+}

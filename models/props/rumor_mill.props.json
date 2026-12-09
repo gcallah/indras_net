@@ -1,0 +1,35 @@
+{
+  "grid_height": {
+    "val": 41,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "grid_width": {
+    "val": 41,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "num_initial_tellers": {
+    "val": 1,
+    "question": "How many people know the rumour at the start?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 1
+  },
+  "random_start": {
+    "val": false,
+    "question": "Should the first tellers be placed at random (instead of at the centre)?",
+    "atype": "BOOL"
+  },
+  "neighborhood": {
+    "val": 4,
+    "question": "Whom can a person tell? 4: the neighbours above, below, left and right; 8: all eight surrounding neighbours",
+    "atype": "INT",
+    "hival": 8,
+    "lowval": 4
+  }
+}

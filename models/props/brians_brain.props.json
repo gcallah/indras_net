@@ -1,0 +1,27 @@
+{
+  "grid_height": {
+    "val": 80,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "grid_width": {
+    "val": 80,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "density": {
+    "val": 0.3,
+    "question": "What fraction of the cells should start out firing?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  }
+}

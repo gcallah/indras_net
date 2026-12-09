@@ -1,0 +1,48 @@
+{
+  "grid_height": {
+    "val": 50,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "grid_width": {
+    "val": 50,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "fill": {
+    "val": 0.75,
+    "question": "What fraction of the cells should start with a species in them?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "beat_rate": {
+    "val": 1.0,
+    "question": "How often should a species beat (kill) a neighbour it beats?",
+    "atype": "DBL",
+    "hival": 10.0,
+    "lowval": 0.0
+  },
+  "reproduce_rate": {
+    "val": 1.0,
+    "question": "How often should a species reproduce into an empty neighbouring cell?",
+    "atype": "DBL",
+    "hival": 10.0,
+    "lowval": 0.0
+  },
+  "mobility": {
+    "val": 0.3,
+    "question": "How often should neighbours swap places (higher means bigger spirals; too high and species die out)?",
+    "atype": "DBL",
+    "hival": 10.0,
+    "lowval": 0.0
+  },
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  }
+}
