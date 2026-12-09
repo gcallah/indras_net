@@ -287,5 +287,55 @@
         "package": "models",
         "module": "virus",
         "shows": "Epidemics rise, peak and fade as immunity builds, and come back in later waves as it wears off."
+    },
+    {
+        "active": true,
+        "doc": "Termites wander among scattered wood chips, picking up a chip when empty-handed and dropping it beside another when carrying one. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 30,
+        "name": "Termites",
+        "package": "models",
+        "module": "termites",
+        "shows": "Creatures following simple rules, with no plan and no leader, can gather scattered material into a few big piles."
+    },
+    {
+        "active": true,
+        "doc": "Cars drive around one-lane ring roads, speeding up when the road ahead is clear, braking for the car in front, and now and then slowing down for no reason. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 31,
+        "name": "Traffic Basic",
+        "package": "models",
+        "module": "traffic",
+        "shows": "Traffic jams can form with no accident or bottleneck at all, and they drift backward along the road even though every car in them is driving forward."
+    },
+    {
+        "active": true,
+        "doc": "Players on a grid each cooperate or defect in the Prisoner's Dilemma with their neighbors, then copy the strategy of whoever nearby scored best. After Nowak and May, and the NetLogo Models Library.",
+        "graph": "scatter",
+        "modelID": 32,
+        "name": "Prisoner's Dilemma",
+        "package": "models",
+        "module": "prisoners_dilemma",
+        "shows": "Cooperation can survive among the selfish when cooperators cluster together, in patterns of invasion and recovery that never settle down."
+    },
+    {
+        "active": true,
+        "doc": "Bugs on a grid each give off heat and each want their spot to be a particular temperature; heat spreads to nearby cells and slowly fades. After the NetLogo Models Library model.",
+        "graph": "scatter",
+        "modelID": 33,
+        "name": "Heatbugs",
+        "package": "models",
+        "module": "heatbugs",
+        "shows": "No bug can keep itself warm alone, so bugs gather into huddles that warm one another, without any bug meaning to form a group."
+    },
+    {
+        "active": true,
+        "doc": "Agents wearing colored tags help their neighbors, or don't: some help everyone, some only their own color, some only other colors, some no one. After Hammond and Axelrod, and the NetLogo Models Library.",
+        "graph": "scatter",
+        "modelID": 34,
+        "name": "Ethnocentrism",
+        "package": "models",
+        "module": "ethnocentrism",
+        "shows": "Favoring your own kind can win out without any prejudice built in: helpers who keep their help among themselves outbreed everyone else."
     }
 ]

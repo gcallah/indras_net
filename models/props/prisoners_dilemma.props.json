@@ -1,0 +1,34 @@
+{
+  "grid_height": {
+    "val": 40,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "grid_width": {
+    "val": 40,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "pct_defectors": {
+    "val": 0.1,
+    "question": "What share of players should start out defecting?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "defection_award": {
+    "val": 1.85,
+    "question": "What does a defector get against a cooperator (mutual cooperation pays 1)?",
+    "atype": "DBL",
+    "hival": 3.0,
+    "lowval": 1.0
+  },
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  }
+}

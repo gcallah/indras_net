@@ -31,6 +31,5 @@ Add items as we think of them; delete them when they are done.
   what is no longer used, then update the rest.
 - **More models from the NetLogo Models Library**
   (https://ccl.northwestern.edu/netlogo/models/), next simplest first:
-  Termites, Heatbugs, Traffic Basic, Ethnocentrism, Daisyworld, Sugarscape,
-  spatial Prisoner's Dilemma, Ants, Percolation, Slime. Write each from the
+  Daisyworld, Percolation, Ants, Slime, Sugarscape. Write each from the
   idea (the library is CC BY-NC-SA) and credit the NetLogo model.

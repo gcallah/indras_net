@@ -1,0 +1,41 @@
+{
+  "grid_height": {
+    "val": 20,
+    "question": "How many lanes (rows of the grid) should there be?",
+    "atype": "INT",
+    "hival": 60,
+    "lowval": 1
+  },
+  "grid_width": {
+    "val": 60,
+    "question": "How long is each ring road (the width of the grid)?",
+    "atype": "INT",
+    "hival": 200,
+    "lowval": 10
+  },
+  "cars_per_lane": {
+    "val": 12,
+    "question": "How many cars are on each lane?",
+    "atype": "INT",
+    "hival": 200,
+    "lowval": 1
+  },
+  "max_speed": {
+    "val": 5,
+    "question": "What is the top speed, in cells per period?",
+    "atype": "INT",
+    "hival": 10,
+    "lowval": 1
+  },
+  "slowdown_prob": {
+    "val": 0.25,
+    "question": "How likely is a driver to slow down for no reason each period?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  }
+}

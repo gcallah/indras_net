@@ -1,0 +1,76 @@
+{
+  "grid_height": {
+    "val": 70,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "grid_width": {
+    "val": 70,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "num_bugs": {
+    "val": 100,
+    "question": "How many bugs are there? (At most half the grid's cells will be filled.)",
+    "atype": "INT",
+    "hival": 2000,
+    "lowval": 1
+  },
+  "min_ideal_temp": {
+    "val": 10.0,
+    "question": "What is the lowest ideal temperature a bug can have?",
+    "atype": "DBL",
+    "hival": 200.0,
+    "lowval": 0.0
+  },
+  "max_ideal_temp": {
+    "val": 40.0,
+    "question": "What is the highest ideal temperature a bug can have?",
+    "atype": "DBL",
+    "hival": 200.0,
+    "lowval": 0.0
+  },
+  "min_output_heat": {
+    "val": 5.0,
+    "question": "What is the least heat a bug can give off each period?",
+    "atype": "DBL",
+    "hival": 100.0,
+    "lowval": 0.0
+  },
+  "max_output_heat": {
+    "val": 25.0,
+    "question": "What is the most heat a bug can give off each period?",
+    "atype": "DBL",
+    "hival": 100.0,
+    "lowval": 0.0
+  },
+  "diffusion_rate": {
+    "val": 0.9,
+    "question": "What share of each cell's heat spreads to its neighbours each period?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "evaporation_rate": {
+    "val": 0.05,
+    "question": "What share of each cell's heat is lost each period?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "random_move_chance": {
+    "val": 0.1,
+    "question": "How likely is an uncomfortable bug to move at random instead of to the best cell?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "use_line": {
+    "val": 1,
+    "atype": "BOOL"
+  }
+}

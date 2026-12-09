@@ -1,0 +1,41 @@
+{
+  "grid_height": {
+    "val": 40,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "grid_width": {
+    "val": 40,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "chip_density": {
+    "val": 0.2,
+    "question": "What share of the grid should start out covered in wood chips?",
+    "atype": "DBL",
+    "hival": 0.6,
+    "lowval": 0.01
+  },
+  "num_termites": {
+    "val": 80,
+    "question": "How many termites should there be?",
+    "atype": "INT",
+    "hival": 1000,
+    "lowval": 1
+  },
+  "steps_per_period": {
+    "val": 10,
+    "question": "How many steps should each termite take per period?",
+    "atype": "INT",
+    "hival": 50,
+    "lowval": 1
+  },
+  "use_line": {
+    "val": 1,
+    "atype": "BOOL"
+  }
+}

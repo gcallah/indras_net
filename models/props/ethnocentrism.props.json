@@ -1,0 +1,69 @@
+{
+  "grid_height": {
+    "val": 30,
+    "question": "What height would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "grid_width": {
+    "val": 30,
+    "question": "What width would you like for the grid?",
+    "atype": "INT",
+    "hival": 100,
+    "lowval": 10
+  },
+  "immigrants_per_period": {
+    "val": 3,
+    "question": "How many immigrants arrive each period?",
+    "atype": "INT",
+    "hival": 50,
+    "lowval": 0
+  },
+  "num_tags": {
+    "val": 4,
+    "question": "How many tag colours are there?",
+    "atype": "INT",
+    "hival": 10,
+    "lowval": 1
+  },
+  "cost_of_giving": {
+    "val": 0.01,
+    "question": "How much does helping a neighbour cut the helper's chance to reproduce?",
+    "atype": "DBL",
+    "hival": 0.1,
+    "lowval": 0.0
+  },
+  "gain_of_receiving": {
+    "val": 0.03,
+    "question": "How much does being helped raise an agent's chance to reproduce?",
+    "atype": "DBL",
+    "hival": 0.1,
+    "lowval": 0.0
+  },
+  "base_ptr": {
+    "val": 0.12,
+    "question": "What is each agent's base chance to reproduce each period?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "death_rate": {
+    "val": 0.10,
+    "question": "What is each agent's chance of dying each period?",
+    "atype": "DBL",
+    "hival": 1.0,
+    "lowval": 0.0
+  },
+  "mutation_rate": {
+    "val": 0.005,
+    "question": "How likely is a child's tag or each of its traits to mutate?",
+    "atype": "DBL",
+    "hival": 0.5,
+    "lowval": 0.0
+  },
+  "use_line": {
+    "val": 0,
+    "atype": "BOOL"
+  }
+}
