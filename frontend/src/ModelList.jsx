@@ -13,6 +13,7 @@ export default function ModelList({ models }) {
             <a className="card" href={`#/model/${m.modelID}`}>
               <h2>{m.name}</h2>
               <p>{m.doc}</p>
+              {m.shows && <p className="shows"><strong>It shows:</strong> {m.shows}</p>}
               <span className="go">Run it →</span>
             </a>
           </li>

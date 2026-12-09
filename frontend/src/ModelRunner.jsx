@@ -123,6 +123,9 @@ export default function ModelRunner({ client, model }) {
       </p>
       <h1>{model.name}</h1>
       <p className="lede">{model.doc}</p>
+      {model.shows && (
+        <p className="lede shows"><strong>It shows:</strong> {model.shows}</p>
+      )}
 
       <div className="layout">
         <aside className="panel side">

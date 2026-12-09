@@ -1,7 +1,7 @@
 [
     {
         "active": true,
-        "doc": "A toy model to test the system.",
+        "doc": "A toy model for testing the system.",
         "graph": "scatter",
         "modelID": 0,
         "name": "Basic",
@@ -10,183 +10,203 @@
     },
     {
         "active": true,
-        "doc": "A model of bacterial chemotaxis: bacteria keep swimming while things improve and turn when they get worse, so they seek nutrients and avoid toxins.",
+        "doc": "Bacteria swim toward food and away from poison (chemotaxis): each keeps going while things get better and turns when they get worse.",
         "graph": "scatter",
         "modelID": 1,
         "name": "Bacteria",
         "package": "models",
-        "module": "bacteria"
+        "module": "bacteria",
+        "shows": "A creature with no map, and no memory beyond the last moment, can still find its way to food."
     },
     {
         "active": true,
-        "doc": "The interaction of value investors and trend followers produces cycles in an asset's price around its real value.",
+        "doc": "Value investors buy when an asset is cheap and sell when it is dear; trend followers buy what is rising and sell what is falling.",
         "graph": "line",
         "modelID": 2,
         "name": "Financial Market Cycles",
         "package": "models",
-        "module": "fmarket"
+        "module": "fmarket",
+        "shows": "Booms and busts can come from how traders react to one another, without any news at all."
     },
     {
         "active": true,
-        "doc": "The interaction of trend setters and trend followers causes fashion cycling.",
+        "doc": "Adam Smith's model of fashion: trend setters try to stand apart from the followers, and followers copy the setters.",
         "graph": "line",
         "modelID": 3,
         "name": "Adam Smith's Fashion Model",
         "package": "models",
-        "module": "fashion"
+        "module": "fashion",
+        "shows": "Fashions can cycle forever simply because one group keeps chasing another that keeps running away."
     },
     {
         "active": true,
-        "doc": "Wolves eat sheep in a meadow and their populations' cycle.",
+        "doc": "Wolves hunt sheep in a meadow. Sheep breed when they have room to graze; wolves need sheep to eat, or they starve.",
         "graph": "line",
         "modelID": 4,
         "name": "Predator-Prey Dynamics",
         "package": "models",
-        "module": "wolfsheep"
+        "module": "wolfsheep",
+        "shows": "Predator and prey numbers rise and fall in linked cycles, with each peak in wolves following a peak in sheep."
     },
     {
         "active": true,
-        "doc": "Examine how fires spread in a forest.",
+        "doc": "Fire spreads from burning trees to their neighbors, sparks start new fires, and burned land grows back.",
         "graph": "scatter",
         "modelID": 5,
         "name": "Forest Fire",
         "package": "models",
-        "module": "forest_fire"
+        "module": "forest_fire",
+        "shows": "How far a fire spreads depends less on the spark than on how densely the trees are packed."
     },
     {
         "active": true,
-        "doc": "Thomas Schelling's famous model of neighborhood segregation.",
+        "doc": "Thomas Schelling's famous model of neighborhood segregation: residents move when too few of their neighbors are like them.",
         "graph": "scatter",
         "modelID": 6,
         "name": "Schelling's Segregation Model",
         "package": "models",
-        "module": "segregation"
+        "module": "segregation",
+        "shows": "Our cities can wind up being more segregated than any individual resident wants them to be."
     },
     {
         "active": true,
-        "doc": "Everyone loves the El Farol Bar... until it is too crowded.",
+        "doc": "W. Brian Arthur's El Farol Bar: everyone wants to go to the bar, unless it will be too crowded, and each decides by guessing from past weeks.",
         "graph": "line",
         "modelID": 7,
         "name": "El Farol Bar",
         "package": "models",
-        "module": "el_farol"
+        "module": "el_farol",
+        "shows": "People with no way to coordinate can still keep attendance hovering near what the bar can hold."
     },
     {
         "active": true,
-        "doc": "Test Carl Menger's theory of how money emerges",
+        "doc": "Carl Menger's theory of how money emerges: traders swap goods, and the ones easiest to trade (most transportable, durable or divisible) get accepted more and more.",
         "graph": "line",
         "modelID": 9,
         "name": "Menger's Origin of Money",
         "package": "capital",
-        "module": "money"
+        "module": "money",
+        "shows": "Money need not be invented by any government: it can emerge from barter as people favor the goods others will take."
     },
     {
         "active": true,
-        "doc": "A model which simulates the spread of panic",
+        "doc": "Panic spreads through a crowd: people panic when enough of those around them panic, and calm down when enough are calm.",
         "graph": "scatter",
         "modelID": 10,
         "name": "Panic",
         "package": "models",
-        "module": "panic"
+        "module": "panic",
+        "shows": "A small spark of fear can sweep a whole crowd, or fizzle out, depending on how easily people are swayed by their neighbors."
     },
     {
         "active": true,
-        "doc": "Conway's Game of Life: pick a starting pattern (glider, exploders, spaceship, tumbler) and watch it evolve on a wrap-around grid.",
+        "doc": "John Conway's Game of Life: cells live, die or are born by simple rules about their neighbors; pick a starting pattern (glider, exploders, spaceship, tumbler).",
         "graph": "scatter",
         "modelID": 11,
         "name": "Game of Life",
         "package": "models",
-        "module": "game_of_life"
+        "module": "game_of_life",
+        "shows": "A few simple rules can produce endless complexity: patterns that move, grow and reproduce."
     },
     {
         "active": true,
-        "doc": "What happens to small shops when a big-box store moves to town?",
+        "doc": "A big-box store opens in a town of small \"mom and pop\" shops, and shoppers choose where to buy.",
         "graph": "line",
         "modelID": 12,
         "name": "Big Box",
         "package": "capital",
-        "module": "bigbox"
+        "module": "bigbox",
+        "shows": "Whether local shops survive depends on how much shoppers prefer them, how far they will travel and how deep the big store's pockets are."
     },
     {
         "active": true,
-        "doc": "Fireflies blinking in a meadow.",
+        "doc": "Fireflies in a meadow blink on and off, each adjusting its rhythm toward its neighbors'.",
         "graph": "scatter",
         "modelID": 13,
         "name": "Fireflies",
         "package": "models",
-        "module": "firefly"
+        "module": "firefly",
+        "shows": "Order can arise without a conductor: local adjustments can pull a whole population toward blinking together."
     },
     {
         "active": true,
-        "doc": "Birds keep a desired distance from their nearest neighbour and drift toward the birds they can see, forming a flock.",
+        "doc": "Birds keep a comfortable distance from their nearest neighbor and drift toward the birds they can see.",
         "graph": "scatter",
         "modelID": 14,
         "name": "Flocking",
         "package": "models",
-        "module": "flocking"
+        "module": "flocking",
+        "shows": "A flock needs no leader: it can form from each bird's simple reactions to the birds near it."
     },
     {
         "active": true,
-        "doc": "Members of a babysitting co-op pay each other in coupons; when coupons are scarce, everyone wants to babysit and nobody goes out, a monetary recession the central bank fights by printing coupons.",
+        "doc": "Members of a babysitting co-op pay each other in coupons for sitting; when coupons are scarce, everyone wants to babysit and nobody goes out.",
         "graph": "line",
         "modelID": 15,
         "name": "Babysitting Co-op",
         "package": "models",
-        "module": "coop"
+        "module": "coop",
+        "shows": "A recession can be a shortage of money rather than of anything real, and printing more coupons can cure it."
     },
     {
         "active": true,
-        "doc": "Wolfram's one-dimensional cellular automata: each row of cells is computed from the row above by one of 256 rules (try 30 or 90), drawing the pattern down the grid.",
+        "doc": "Stephen Wolfram's one-dimensional cellular automata: each row of cells is computed from the row above by one of 256 rules (try 30 or 90).",
         "graph": "scatter",
         "modelID": 16,
         "name": "Wolfram's Cellular Automata",
         "package": "models",
-        "module": "wolfram"
+        "module": "wolfram",
+        "shows": "Some of the simplest possible rules produce patterns as complex as anything in nature."
     },
     {
         "active": true,
-        "doc": "Average height of two populations over generations: culling the shortest offspring makes the genetically engineered group grow ever taller, while the natural group stays about where it started.",
+        "doc": "Thomas Schelling's height model: in one population, the shortest offspring are culled each generation; the other is left alone.",
         "graph": "line",
         "modelID": 17,
         "name": "Schelling's Height Model",
         "package": "models",
-        "module": "height"
+        "module": "height",
+        "shows": "A small, steady push in selection can change a population a great deal over many generations."
     },
     {
         "active": true,
-        "doc": "The Bak-Tang-Wiesenfeld sandpile: grains dropped on the center topple onto their neighbors in avalanches, a classic example of self-organized criticality.",
+        "doc": "The Bak-Tang-Wiesenfeld sandpile: grains dropped on a pile topple onto their neighbors in avalanches of every size.",
         "graph": "scatter",
         "modelID": 18,
         "name": "Sandpile",
         "package": "models",
-        "module": "sandpile"
+        "module": "sandpile",
+        "shows": "Systems can organize themselves to the brink of collapse, where a single grain can set off a tiny slide or a huge one."
     },
     {
         "active": true,
-        "doc": "Cells activated by nearby active cells and inhibited by farther ones form spots and stripes, like the patterns on animal fur.",
+        "doc": "Cells are switched on by nearby active cells and switched off by active cells farther away.",
         "graph": "scatter",
         "modelID": 19,
         "name": "Activation-Inhibition Patterns",
         "package": "models",
-        "module": "act_in"
+        "module": "act_in",
+        "shows": "Spots and stripes like those on animal fur can come from local activation and longer-range inhibition alone."
     },
     {
         "active": true,
-        "doc": "A wine holder and a cheese holder trade until neither can gain from another trade.",
+        "doc": "Francis Edgeworth's box: a wine holder and a cheese holder trade until neither can gain from another trade.",
         "graph": "line",
         "modelID": 20,
         "name": "Edgeworth Box",
         "package": "capital",
-        "module": "edgeworthbox"
+        "module": "edgeworthbox",
+        "shows": "Trade between two people can leave both better off, and ends where no further swap would help either."
     },
     {
         "active": true,
-        "doc": "Guests call friends who bring beer; when the beer runs low, everyone goes home.",
+        "doc": "Guests at a party call friends to come along with more beer; when the beer runs low, people start going home.",
         "graph": "line",
         "modelID": 21,
         "name": "Party",
         "package": "models",
-        "module": "party"
+        "module": "party",
+        "shows": "A party can snowball or fizzle, depending on whether the beer keeps pace with the guests."
     },
     {
         "active": true,
@@ -195,69 +215,77 @@
         "modelID": 22,
         "name": "Emergent Paths",
         "package": "models",
-        "module": "paths"
+        "module": "paths",
+        "shows": "Walkers following each other's footsteps lay down a network of paths no one planned."
     },
     {
         "active": true,
-        "doc": "Voters on a grid each adopt the majority view of their neighbourhood, and from a random start they quickly sort into solid blocks of one party. After the NetLogo Models Library model.",
+        "doc": "Voters on a grid each adopt the majority view of their neighborhood. After the NetLogo Models Library model.",
         "graph": "scatter",
         "modelID": 23,
         "name": "Voting",
         "package": "models",
-        "module": "voting"
+        "module": "voting",
+        "shows": "From a random start, local conformity quickly sorts a population into solid blocks of opinion."
     },
     {
         "active": true,
-        "doc": "A rumour starts with one person; each period everyone who has heard it tells a random neighbour, and the number who know traces an S-shaped curve. After the NetLogo Models Library model.",
+        "doc": "A rumor starts with one person; each period, everyone who has heard it tells a random neighbor. After the NetLogo Models Library model.",
         "graph": "scatter",
         "modelID": 24,
         "name": "Rumor Mill",
         "package": "models",
-        "module": "rumor_mill"
+        "module": "rumor_mill",
+        "shows": "News spreads in an S-shaped curve: slowly, then explosively, then slowly again as tellers mostly reach people who already know."
     },
     {
         "active": true,
-        "doc": "Three species each beat one rival and lose to the other, and their cyclic competition forms rotating waves that keep all three alive. After the NetLogo Models Library model.",
+        "doc": "Three species each beat one rival and lose to the other, as in the children's game. After the NetLogo Models Library model.",
         "graph": "scatter",
         "modelID": 25,
         "name": "Rock Paper Scissors",
         "package": "models",
-        "module": "rock_paper_scissors"
+        "module": "rock_paper_scissors",
+        "shows": "Cyclic competition can keep all three species alive, in waves chasing one another across the land."
     },
     {
         "active": true,
-        "doc": "Spins on a grid flip by the Metropolis rule: below the critical temperature domains of aligned spins grow until one direction dominates; above it they stay mixed. After the NetLogo Models Library model.",
+        "doc": "The Ising model of a magnet: each tiny magnet (spin) tends to line up with its neighbors, while heat jostles it at random. After the NetLogo Models Library model.",
         "graph": "scatter",
         "modelID": 26,
         "name": "Ising Magnet",
         "package": "models",
-        "module": "ising"
+        "module": "ising",
+        "shows": "Below a critical temperature, local alignment spreads until the whole material is magnetized; above it, disorder wins."
     },
     {
         "active": true,
-        "doc": "Brian Silverman's three-state cellular automaton: cells fire, rest and switch off, and a random start breaks up into gliders streaking across the grid. After the NetLogo Models Library model.",
+        "doc": "Brian Silverman's three-state cellular automaton: cells fire, rest, then switch off. After the NetLogo Models Library model.",
         "graph": "scatter",
         "modelID": 27,
         "name": "Brian's Brain",
         "package": "models",
-        "module": "brians_brain"
+        "module": "brians_brain",
+        "shows": "A random start breaks up into gliders streaking across the grid, a simple picture of waves of activity in a brain."
     },
     {
         "active": true,
-        "doc": "Particles wander at random and stick when they touch a growing cluster, which branches into fractal, tree-like arms. After the NetLogo Models Library model.",
+        "doc": "Diffusion limited aggregation: particles wander at random and stick when they touch a growing cluster. After the NetLogo Models Library model.",
         "graph": "scatter",
         "modelID": 28,
         "name": "Diffusion Limited Aggregation",
         "package": "models",
-        "module": "dla"
+        "module": "dla",
+        "shows": "Random wandering builds branching, fractal shapes like frost, lightning and coral."
     },
     {
         "active": true,
-        "doc": "A virus spreads through a wandering population; the sick recover to temporary immunity or die, tracing the classic epidemic curve and its later waves. After the NetLogo Models Library model.",
+        "doc": "A virus spreads through a wandering population; the sick recover with immunity that fades, or die. After the NetLogo Models Library model.",
         "graph": "scatter",
         "modelID": 29,
         "name": "Virus",
         "package": "models",
-        "module": "virus"
+        "module": "virus",
+        "shows": "Epidemics rise, peak and fade as immunity builds, and come back in later waves as it wears off."
     }
 ]

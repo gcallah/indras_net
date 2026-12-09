@@ -133,7 +133,11 @@ input:focus-visible, button:focus-visible, a:focus-visible {
   transition: border-color .2s, transform .2s;
 }
 .card:hover { border-color: var(--gold); transform: translateY(-2px); color: var(--ink); }
-.card p { color: var(--ink-muted); flex: 1; margin: 0 0 1rem; }
+.card p { color: var(--ink-muted); margin: 0 0 .7rem; }
+.card p:last-of-type { flex: 1; margin-bottom: 1rem; }
+.card .shows { font-size: .88rem; }
+.shows strong { color: var(--gold-soft); font-weight: 600; }
+.lede.shows { color: var(--ink-muted); margin-top: -.3rem; }
 .card .go { color: var(--gold); font-weight: 600; }
 
 /* Runner */
