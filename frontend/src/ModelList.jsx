@@ -1,23 +1,17 @@
 import { useState } from "react";
+import modelGroups from "../../db/model_groups.json";
 
 // The active models, from GET /models?active=true, sorted into groups by
-// each model's `category` (db/models.json). Each group is a <details> that
-// starts closed; the groups a visitor opens stay open for the session, so
-// coming back from a model finds the list as they left it.
+// each model's `category` (db/models.json). The groups, their order and
+// their blurbs come from db/model_groups.json, which the site's models page
+// (bin/models_page.py) also uses; hidden groups (models for checking the
+// system) are left off the list, though #/model/<id> still opens them.
+// Each group is a <details> that starts closed; the groups a visitor opens
+// stay open for the session, so coming back from a model finds the list as
+// they left it.
 
-const GROUPS = [
-  ["Society and politics",
-    "How people sort themselves, spread news and panic, vote, cooperate and get stuck in traffic."],
-  ["Economics",
-    "Markets, money, trade, shops and recessions, built up from individual buyers and sellers."],
-  ["Life and ecology",
-    "Predators and prey, epidemics, flocks, fireflies, fires and insects at work."],
-  ["Patterns and physics",
-    "Cellular automata, magnets, sandpiles and crystals: complex patterns from simple rules."],
-];
-// Models for checking the system, not for visitors: left off the list,
-// though #/model/<id> still opens them.
-const HIDDEN = new Set(["Testing"]);
+const GROUPS = modelGroups.filter((g) => !g.hidden).map((g) => [g.name, g.blurb]);
+const HIDDEN = new Set(modelGroups.filter((g) => g.hidden).map((g) => g.name));
 const OTHER = "Other models";
 const KEY = "indra-open-groups";
 

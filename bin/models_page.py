@@ -5,7 +5,10 @@ model catalogue (db/models.json): one section per category, one card per
 model, with its description, what it shows, and links to run it, read its
 documentation and see its source. Run by `make models.html`.
 
-Usage: models_page.py <models.json> > html_src/models.ptml
+The sections, their order and blurbs come from db/model_groups.json, which
+the runner's model list (frontend/src/ModelList.jsx) also uses.
+
+Usage: models_page.py <models.json> <model_groups.json> > html_src/models.ptml
 """
 
 import html
@@ -15,23 +18,6 @@ import sys
 import textwrap
 
 REPO = "https://github.com/gcallah/indras_net/blob/master"
-
-# Section order and blurbs; keep in step with frontend/src/ModelList.jsx.
-GROUPS = [
-    ("Society and politics", "society",
-     "How people sort themselves, spread news and panic, vote, cooperate "
-     "and get stuck in traffic."),
-    ("Economics", "economics",
-     "Markets, money, trade, shops and recessions, built up from individual "
-     "buyers and sellers."),
-    ("Life and ecology", "life",
-     "Predators and prey, epidemics, flocks, fireflies, fires and insects "
-     "at work."),
-    ("Patterns and physics", "patterns",
-     "Cellular automata, magnets, sandpiles and crystals: complex patterns "
-     "from simple rules."),
-]
-HIDDEN = {"Testing"}
 
 # Extra links for particular models, by module name.
 EXTRA_LINKS = {
@@ -137,12 +123,16 @@ def card(model):
 
 
 def main():
+    with open(sys.argv[2]) as f:
+        all_groups = json.load(f)
+    hidden = {g["name"] for g in all_groups if g.get("hidden")}
+    groups = [(g["name"], g["anchor"], g["blurb"])
+              for g in all_groups if not g.get("hidden")]
     with open(sys.argv[1]) as f:
         models = [m for m in json.load(f)
-                  if m.get("active") and m.get("category") not in HIDDEN]
+                  if m.get("active") and m.get("category") not in hidden]
     out = [HEAD]
-    known = [name for name, _, _ in GROUPS]
-    groups = list(GROUPS)
+    known = [name for name, _, _ in groups]
     if any(m.get("category") not in known for m in models):
         groups.append(("Other models", "other", ""))
     sections = []
