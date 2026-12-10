@@ -1,27 +1,22 @@
 [
     {
         "name": "Society and politics",
-        "anchor": "society",
         "blurb": "How people sort themselves, spread news and panic, vote, cooperate and get stuck in traffic."
     },
     {
         "name": "Economics",
-        "anchor": "economics",
         "blurb": "Markets, money, trade, shops and recessions, built up from individual buyers and sellers."
     },
     {
         "name": "Life and ecology",
-        "anchor": "life",
         "blurb": "Predators and prey, epidemics, flocks, fireflies, fires and insects at work."
     },
     {
         "name": "Patterns and physics",
-        "anchor": "patterns",
         "blurb": "Cellular automata, magnets, sandpiles and crystals: complex patterns from simple rules."
     },
     {
         "name": "Testing",
-        "anchor": "testing",
         "blurb": "Models for checking that the system works.",
         "hidden": true
     }

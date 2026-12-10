@@ -60,9 +60,6 @@
               <a href="run/">Run the models</a>
             </li>
             <li>
-              <a href="models.html">What each model shows</a>
-            </li>
-            <li>
               <a href="architecture.html">How Indra is built</a>
             </li>
             <li>

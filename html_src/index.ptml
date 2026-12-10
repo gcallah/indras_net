@@ -39,7 +39,6 @@
       </p>
       <div class="actions">
         <a class="button primary" href="run/">Run a model</a>
-        <a class="button" href="#models">Explore the models</a>
         <a class="button" href="#how">How it works</a>
         <a class="button"
           href="https://github.com/gcallah/indras_net">Read the code</a>
@@ -76,168 +75,6 @@
           every other jewel. Nothing in the net stands alone: each jewel is
           what it is because of all the rest.
         </aside>
-      </div>
-    </section>
-
-    <section class="section" id="models">
-      <div class="home-wrap">
-        <h2>
-          The models
-        </h2>
-        <p class="muted">
-          Each model is a short Python program built on Indra's engine.
-          <a href="run/">Run any of them</a> in your browser, through the
-          Indra API, along with twenty-five more: Conway's Game of Life,
-          Wolfram's cellular automata, flocking birds, an epidemic, a magnet,
-          a spreading rumour, rock-paper-scissors spirals, a growing crystal,
-          traffic jams, termites building piles, the Prisoner's Dilemma,
-          financial market cycles, a babysitting co-op and others.
-        </p>
-
-        <div class="cards">
-          <article class="card featured">
-            <p class="tag">
-              Featured
-            </p>
-            <h3>
-              Menger's Origin of Money
-            </h3>
-            <p>
-              Nobody invented money. Carl Menger argued that it emerged as
-              traders, each seeking goods that others would readily accept,
-              settled on a few goods that everyone would take. This model lets
-              traders swap goods and watches a medium of exchange emerge.
-            </p>
-            <p class="links">
-              <a class="run" href="run/#/model/9">Run it</a>
-              <a href="capital/origin_of_money/paper.html">Read the paper</a>
-              <a href="capital/money.html">Code documentation</a>
-              <a href="https://github.com/gcallah/indras_net/blob/master/capital/money.py">Source</a>
-            </p>
-          </article>
-
-          <article class="card">
-            <h3>
-              Schelling's Segregation
-            </h3>
-            <p>
-              Thomas Schelling's famous model: residents who want only a few
-              neighbors like themselves still end up in sharply divided
-              neighborhoods.
-            </p>
-            <p class="links">
-              <a class="run" href="run/#/model/6">Run it</a>
-              <a href="models/segregation.html">Documentation</a>
-              <a href="https://github.com/gcallah/indras_net/blob/master/models/segregation.py">Source</a>
-            </p>
-          </article>
-
-          <article class="card">
-            <h3>
-              Adam Smith's Fashion
-            </h3>
-            <p>
-              Trendsetters drop whatever followers adopt, and followers chase
-              whatever trendsetters wear. Together they produce fashion
-              cycles.
-            </p>
-            <p class="links">
-              <a class="run" href="run/#/model/3">Run it</a>
-              <a href="models/fashion.html">Documentation</a>
-              <a href="https://github.com/gcallah/indras_net/blob/master/models/fashion.py">Source</a>
-            </p>
-          </article>
-
-          <article class="card">
-            <h3>
-              Predator and Prey
-            </h3>
-            <p>
-              Wolves eat sheep in a meadow, and the two populations rise and
-              fall in cycles.
-            </p>
-            <p class="links">
-              <a class="run" href="run/#/model/4">Run it</a>
-              <a href="models/wolfsheep.html">Documentation</a>
-              <a href="https://github.com/gcallah/indras_net/blob/master/models/wolfsheep.py">Source</a>
-            </p>
-          </article>
-
-          <article class="card">
-            <h3>
-              El Farol Bar
-            </h3>
-            <p>
-              Everyone loves the El Farol Bar, until it is too crowded. A
-              famous puzzle from the Santa Fe Institute about deciding when
-              everyone else is deciding too.
-            </p>
-            <p class="links">
-              <a class="run" href="run/#/model/7">Run it</a>
-              <a href="models/el_farol.html">Documentation</a>
-              <a href="https://github.com/gcallah/indras_net/blob/master/models/el_farol.py">Source</a>
-            </p>
-          </article>
-
-          <article class="card">
-            <h3>
-              Fireflies
-            </h3>
-            <p>
-              Fireflies start out blinking at random. With no conductor and no
-              clock, they gradually fall into step with one another.
-            </p>
-            <p class="links">
-              <a class="run" href="run/#/model/13">Run it</a>
-              <a href="models/firefly.html">Documentation</a>
-              <a href="https://github.com/gcallah/indras_net/blob/master/models/firefly.py">Source</a>
-            </p>
-          </article>
-
-          <article class="card">
-            <h3>
-              Forest Fire
-            </h3>
-            <p>
-              Fires start, spread from tree to tree, and burn out, while new
-              growth fills in what burned.
-            </p>
-            <p class="links">
-              <a class="run" href="run/#/model/5">Run it</a>
-              <a href="models/forest_fire.html">Documentation</a>
-              <a href="https://github.com/gcallah/indras_net/blob/master/models/forest_fire.py">Source</a>
-            </p>
-          </article>
-
-          <article class="card">
-            <h3>
-              Panic
-            </h3>
-            <p>
-              Panic spreads through a crowd from person to person.
-            </p>
-            <p class="links">
-              <a class="run" href="run/#/model/10">Run it</a>
-              <a href="models/panic.html">Documentation</a>
-              <a href="https://github.com/gcallah/indras_net/blob/master/models/panic.py">Source</a>
-            </p>
-          </article>
-
-          <article class="card">
-            <h3>
-              Big Box
-            </h3>
-            <p>
-              Under what conditions does a big-box store drive small shops out
-              of business?
-            </p>
-            <p class="links">
-              <a class="run" href="run/#/model/12">Run it</a>
-              <a href="capital/bigbox.html">Documentation</a>
-              <a href="https://github.com/gcallah/indras_net/blob/master/capital/bigbox.py">Source</a>
-            </p>
-          </article>
-        </div>
       </div>
     </section>
 
@@ -331,7 +168,7 @@ make api</pre>
                 <a href="architecture.html">Architecture</a>
               </li>
               <li>
-                <a href="models.html">More about the models</a>
+                <a href="run/">All the models</a>
               </li>
             </ul>
           </div>

@@ -3,9 +3,9 @@ import modelGroups from "../../db/model_groups.json";
 
 // The active models, from GET /models?active=true, sorted into groups by
 // each model's `category` (db/models.json). The groups, their order and
-// their blurbs come from db/model_groups.json, which the site's models page
-// (bin/models_page.py) also uses; hidden groups (models for checking the
-// system) are left off the list, though #/model/<id> still opens them.
+// their blurbs come from db/model_groups.json; hidden groups (models for
+// checking the system) are left off the list, though #/model/<id> still
+// opens them. This is the site's only list of models.
 // Each group is a <details> that starts closed; the groups a visitor opens
 // stay open for the session, so coming back from a model finds the list as
 // they left it.
@@ -31,6 +31,19 @@ function grouped(models) {
     (known.get(m.category) || other).models.push(m);
   }
   return [...known.values(), other].filter((g) => g.models.length > 0);
+}
+
+const REPO = "https://github.com/gcallah/indras_net/blob/master";
+
+// A model's links besides "Run it": those in the catalogue (documentation,
+// a paper, a video), whose site paths are relative to the site's root, one
+// folder up from the runner, and its source on GitHub.
+function modelLinks(m) {
+  const fromSite = (href) => (/^[a-z]+:/i.test(href) ? href : `../${href}`);
+  return [
+    ...(m.links || []).map((l) => ({ text: l.text, href: fromSite(l.href) })),
+    { text: "Source", href: `${REPO}/${m.package}/${m.module}.py` },
+  ];
 }
 
 // A card is not one big link, so its text can be selected; a click on it
@@ -85,7 +98,12 @@ export default function ModelList({ models }) {
                   </h2>
                   <p>{m.doc}</p>
                   {m.shows && <p className="shows"><strong>It shows:</strong> {m.shows}</p>}
-                  <a className="go" href={`#/model/${m.modelID}`}>Run it →</a>
+                  <p className="links">
+                    <a className="go" href={`#/model/${m.modelID}`}>Run it →</a>
+                    {modelLinks(m).map((l) => (
+                      <a key={l.href} href={l.href}>{l.text}</a>
+                    ))}
+                  </p>
                 </article>
               </li>
             ))}

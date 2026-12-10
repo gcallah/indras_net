@@ -173,9 +173,13 @@ input:focus-visible, button:focus-visible, a:focus-visible {
 .card p { cursor: text; }
 .card h2 a { color: inherit; text-decoration: none; }
 .card h2 a:hover { color: var(--gold-soft); }
-.card a.go { text-decoration: none; align-self: flex-start; }
+.card p.links { margin: 0; flex: 0; font-size: .9rem; cursor: auto; }
+.card p.links a { color: var(--ink-muted); }
+.card p.links a:hover { color: var(--gold-soft); }
+.card p.links a + a { margin-left: 1.1rem; }
+.card p.links a.go { color: var(--gold); font-weight: 600; text-decoration: none; }
 .card p { color: var(--ink-muted); margin: 0 0 .7rem; }
-.card p:last-of-type { flex: 1; margin-bottom: 1rem; }
+.card p:nth-last-of-type(2) { flex: 1; margin-bottom: 1rem; }
 .card .shows { font-size: .88rem; }
 .shows strong { color: var(--gold-soft); font-weight: 600; }
 .lede.shows { color: var(--ink-muted); margin-top: -.3rem; }

@@ -7,7 +7,13 @@
         "name": "Basic",
         "package": "models",
         "module": "basic",
-        "category": "Testing"
+        "category": "Testing",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/basic.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -40,7 +46,13 @@
         "package": "models",
         "module": "fashion",
         "shows": "Fashions can cycle forever simply because one group keeps chasing another that keeps running away.",
-        "category": "Economics"
+        "category": "Economics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/fashion.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -51,7 +63,13 @@
         "package": "models",
         "module": "wolfsheep",
         "shows": "Predator and prey numbers rise and fall in linked cycles, with each peak in wolves following a peak in sheep.",
-        "category": "Life and ecology"
+        "category": "Life and ecology",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/wolfsheep.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -62,7 +80,13 @@
         "package": "models",
         "module": "forest_fire",
         "shows": "How far a fire spreads depends less on the spark than on how densely the trees are packed.",
-        "category": "Life and ecology"
+        "category": "Life and ecology",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/forest_fire.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -73,7 +97,13 @@
         "package": "models",
         "module": "segregation",
         "shows": "Our cities can wind up being more segregated than any individual resident wants them to be.",
-        "category": "Society and politics"
+        "category": "Society and politics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/segregation.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -84,7 +114,13 @@
         "package": "models",
         "module": "el_farol",
         "shows": "People with no way to coordinate can still keep attendance hovering near what the bar can hold.",
-        "category": "Society and politics"
+        "category": "Society and politics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/el_farol.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -95,7 +131,17 @@
         "package": "capital",
         "module": "money",
         "shows": "Money need not be invented by any government: it can emerge from barter as people favor the goods others will take.",
-        "category": "Economics"
+        "category": "Economics",
+        "links": [
+            {
+                "text": "Read the paper",
+                "href": "capital/origin_of_money/paper.html"
+            },
+            {
+                "text": "Documentation",
+                "href": "capital/money.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -106,7 +152,13 @@
         "package": "models",
         "module": "panic",
         "shows": "A small spark of fear can sweep a whole crowd, or fizzle out, depending on how easily people are swayed by their neighbors.",
-        "category": "Society and politics"
+        "category": "Society and politics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/panic.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -117,7 +169,13 @@
         "package": "models",
         "module": "game_of_life",
         "shows": "A few simple rules can produce endless complexity: patterns that move, grow and reproduce.",
-        "category": "Patterns and physics"
+        "category": "Patterns and physics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/game_of_life.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -128,7 +186,13 @@
         "package": "capital",
         "module": "bigbox",
         "shows": "Whether local shops survive depends on how much shoppers prefer them, how far they will travel and how deep the big store's pockets are.",
-        "category": "Economics"
+        "category": "Economics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "capital/bigbox.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -139,7 +203,13 @@
         "package": "models",
         "module": "firefly",
         "shows": "Order can arise without a conductor: local adjustments can pull a whole population toward blinking together.",
-        "category": "Life and ecology"
+        "category": "Life and ecology",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/firefly.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -171,7 +241,7 @@
         "name": "Wolfram's Cellular Automata",
         "package": "models",
         "module": "wolfram",
-        "shows": "Some of the simplest possible rules produce patterns as complex as anything in nature.",
+        "shows": "Some of the simplest possible rules produce strikingly complex patterns, some of which look random.",
         "category": "Patterns and physics"
     },
     {
@@ -194,7 +264,17 @@
         "package": "models",
         "module": "sandpile",
         "shows": "Systems can organize themselves to the brink of collapse, where a single grain can set off a tiny slide or a huge one.",
-        "category": "Patterns and physics"
+        "category": "Patterns and physics",
+        "links": [
+            {
+                "text": "Numberphile video",
+                "href": "https://www.youtube.com/watch?v=1MtEUErz7Gg"
+            },
+            {
+                "text": "Documentation",
+                "href": "models/sandpile.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -205,7 +285,13 @@
         "package": "models",
         "module": "act_in",
         "shows": "Spots and stripes like those on animal fur can come from local activation and longer-range inhibition alone.",
-        "category": "Patterns and physics"
+        "category": "Patterns and physics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/act_in.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -216,7 +302,13 @@
         "package": "capital",
         "module": "edgeworthbox",
         "shows": "Trade between two people can leave both better off, and ends where no further swap would help either.",
-        "category": "Economics"
+        "category": "Economics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "capital/edgeworthbox.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -227,7 +319,13 @@
         "package": "models",
         "module": "party",
         "shows": "A party can snowball or fizzle, depending on whether the beer keeps pace with the guests.",
-        "category": "Society and politics"
+        "category": "Society and politics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/party.html"
+            }
+        ]
     },
     {
         "active": true,
@@ -238,7 +336,13 @@
         "package": "models",
         "module": "paths",
         "shows": "Walkers following each other's footsteps lay down a network of paths no one planned.",
-        "category": "Society and politics"
+        "category": "Society and politics",
+        "links": [
+            {
+                "text": "Documentation",
+                "href": "models/paths.html"
+            }
+        ]
     },
     {
         "active": true,
