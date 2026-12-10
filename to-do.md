@@ -6,10 +6,6 @@ tests (`make deploy` runs `deploy.sh`; it works from a checkout too).
 
 Add items as we think of them; delete them when they are done.
 
-- **Retire `webapp/`.** The new model runner (`frontend/`, built to `run/`)
-  replaces it; `TandonDevOps/IndraFrontend` is React Native, not for the web.
-  Delete `webapp/` and its make targets, which should also clear most of the
-  Dependabot alerts.
 - **Fix engine bugs the model ports turned up** (in `lib/`):
   - `Agent.get()` never returns its value.
   - `constrain_x`/`constrain_y` allow `width`/`height` themselves, one cell
@@ -27,7 +23,7 @@ Add items as we think of them; delete them when they are done.
   the count of adjacent bombs for each opened cell, and win/lose state in the
   model's JSON. Until then it isn't offered.
 - **Clear the Dependabot alerts.** GitHub reports 317 (22 critical) on master,
-  most likely from old lock files (`webapp/`, `old_setup/`, `docker/`). Delete
+  most likely from old lock files (`old_setup/`, `docker/`; `webapp/` is gone). Delete
   what is no longer used, then update the rest.
 - **More models from the NetLogo Models Library**
   (https://ccl.northwestern.edu/netlogo/models/), next simplest first:

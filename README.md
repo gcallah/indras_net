@@ -33,9 +33,9 @@ To run the Docker container with the development environment, run
 `./dev_cont.sh`.
 
 To run tests and lint on Python code, run `make tests` (or `make pytests`).
-To run tests on JavaScript code, run `make jstests`. These can be run inside or outside the Docker container.
+These can be run inside or outside the Docker container.
 Optionally, you can first `cd` into [APIServer](APIServer), [indra](indra),
-[models](models), or [webapp](webapp) before running `make tests` to run only
+or [models](models) before running `make tests` to run only
 the tests for that directory.
 
 Running the models in a browser:

@@ -25,11 +25,6 @@ APP_FILES = $(shell find $(APP_SRC)/src -type f) $(APP_SRC)/index.html \
 	$(APP_SRC)/vite.config.js $(APP_SRC)/package.json
 PORT ?= 8000
 
-REACT_TOP = webapp
-REACT_BUILD = $(REACT_TOP)/build
-REACT_PUBLIC = $(REACT_TOP)/public
-REACT_SRC = $(REACT_TOP)/src
-REACT_MAIN = webapp.html
 PROFILE_SAVE_LOC = $(PRO_DIR)/profiles
 
 
@@ -130,18 +125,6 @@ $(APP_SRC)/node_modules: $(APP_SRC)/package-lock.json
 app_dev: $(APP_SRC)/node_modules
 	cd $(APP_SRC); npm run dev
 
-# Install the React webapp's dependencies:
-setup_react: FORCE
-	cd $(REACT_TOP); npm install
-
-# Build react files to generate static assets (HTML, CSS, JS)
-webapp: $(REACT_PUBLIC)/$(REACT_MAIN)
-
-$(REACT_PUBLIC)/$(REACT_MAIN): $(REACT_FILES)
-	- cd $(REACT_TOP); npm run build
-	mv $(REACT_BUILD)/index.html $(REACT_BUILD)/$(REACT_MAIN)
-	cp -r $(REACT_BUILD)/* .
-
 # run tests, build the web pages, then commit all and push
 # add notebooks back in as target once debugged!
 prod: local all_tests
@@ -158,9 +141,6 @@ all_tests: FORCE
 	$(MAKE) --directory=$(REG_DIR) tests PKG=$(REG_DIR)
 	# put this back in once working:
 	# $(MAKE) --directory=$(EPI_DIR) tests
-
-jstests: FORCE
-	cd $(REACT_TOP); $(MAKE) tests
 
 dockertests:
 	docker build -t $(DOCKER_USER)/$(REPO) -f $(DOCKER_DIR)/Dockerfile .
@@ -197,9 +177,5 @@ all_docs:
 	$(MAKE) --directory=$(REG_DIR) docs
 	$(MAKE) --directory=$(API_DIR) docs
 	$(MAKE) --directory=$(CAP_DIR) docs
-
-# Build the webapp react docker image
-webapp-image:
-	docker build -f webapp/Dockerfile.dev -t gcallah/indras_webapp webapp
 
 .PHONY: pydoc

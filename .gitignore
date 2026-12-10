@@ -50,13 +50,11 @@ indras_net.egg-info/*
 /capital/.coverage
 .ds_store
 !/APIServer/data/*.json
-!/webapp/*json
 APIServer/.coverage
 /venv/
 /.venv/
 /.vscode
 precache-manifest.*
-/webapp/coverage/*
 .idea
 **/*.coverage
 
