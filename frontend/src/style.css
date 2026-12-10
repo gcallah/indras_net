@@ -112,7 +112,43 @@ input:focus-visible, button:focus-visible, a:focus-visible {
   margin: 0 0 1.2rem;
 }
 
-/* Model list */
+/* Model list: groups are <details>, their models a grid of cards */
+.model-group {
+  margin: 0 0 .9rem;
+  border-radius: .8rem;
+  background: rgba(26, 33, 80, .45);
+  border: 1px solid var(--panel-edge);
+}
+.model-group[open] { padding-bottom: .4rem; }
+.model-group summary {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr auto;
+  align-items: baseline;
+  column-gap: .6rem;
+  padding: 1rem 1.3rem;
+  cursor: pointer;
+  list-style: none;
+  border-radius: .8rem;
+}
+.model-group summary::-webkit-details-marker { display: none; }
+.model-group summary::before {
+  content: "▸";
+  color: var(--gold);
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: transform .2s;
+}
+.model-group[open] summary::before { transform: rotate(90deg); }
+.model-group summary:hover .group-name { color: var(--gold-soft); }
+.model-group summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.group-name { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); }
+.group-count { color: var(--ink-muted); font-size: .9rem; }
+.group-blurb { grid-column: 2 / 4; color: var(--ink-muted); font-size: .95rem; margin-top: .2rem; }
+.model-group .cards { margin: 0; padding: 0 1.3rem 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  .model-group summary::before { transition: none; }
+}
+
 .cards {
   list-style: none;
   padding: 0;

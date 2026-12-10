@@ -6,7 +6,8 @@
         "modelID": 0,
         "name": "Basic",
         "package": "models",
-        "module": "basic"
+        "module": "basic",
+        "category": "Testing"
     },
     {
         "active": true,
@@ -16,7 +17,8 @@
         "name": "Bacteria",
         "package": "models",
         "module": "bacteria",
-        "shows": "A creature with no map, and no memory beyond the last moment, can still find its way to food."
+        "shows": "A creature with no map, and no memory beyond the last moment, can still find its way to food.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -26,7 +28,8 @@
         "name": "Financial Market Cycles",
         "package": "models",
         "module": "fmarket",
-        "shows": "Booms and busts can come from how traders react to one another, without any news at all."
+        "shows": "Booms and busts can come from how traders react to one another, without any news at all.",
+        "category": "Economics"
     },
     {
         "active": true,
@@ -36,7 +39,8 @@
         "name": "Adam Smith's Fashion Model",
         "package": "models",
         "module": "fashion",
-        "shows": "Fashions can cycle forever simply because one group keeps chasing another that keeps running away."
+        "shows": "Fashions can cycle forever simply because one group keeps chasing another that keeps running away.",
+        "category": "Economics"
     },
     {
         "active": true,
@@ -46,7 +50,8 @@
         "name": "Predator-Prey Dynamics",
         "package": "models",
         "module": "wolfsheep",
-        "shows": "Predator and prey numbers rise and fall in linked cycles, with each peak in wolves following a peak in sheep."
+        "shows": "Predator and prey numbers rise and fall in linked cycles, with each peak in wolves following a peak in sheep.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -56,7 +61,8 @@
         "name": "Forest Fire",
         "package": "models",
         "module": "forest_fire",
-        "shows": "How far a fire spreads depends less on the spark than on how densely the trees are packed."
+        "shows": "How far a fire spreads depends less on the spark than on how densely the trees are packed.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -66,7 +72,8 @@
         "name": "Schelling's Segregation Model",
         "package": "models",
         "module": "segregation",
-        "shows": "Our cities can wind up being more segregated than any individual resident wants them to be."
+        "shows": "Our cities can wind up being more segregated than any individual resident wants them to be.",
+        "category": "Society and politics"
     },
     {
         "active": true,
@@ -76,7 +83,8 @@
         "name": "El Farol Bar",
         "package": "models",
         "module": "el_farol",
-        "shows": "People with no way to coordinate can still keep attendance hovering near what the bar can hold."
+        "shows": "People with no way to coordinate can still keep attendance hovering near what the bar can hold.",
+        "category": "Society and politics"
     },
     {
         "active": true,
@@ -86,7 +94,8 @@
         "name": "Menger's Origin of Money",
         "package": "capital",
         "module": "money",
-        "shows": "Money need not be invented by any government: it can emerge from barter as people favor the goods others will take."
+        "shows": "Money need not be invented by any government: it can emerge from barter as people favor the goods others will take.",
+        "category": "Economics"
     },
     {
         "active": true,
@@ -96,7 +105,8 @@
         "name": "Panic",
         "package": "models",
         "module": "panic",
-        "shows": "A small spark of fear can sweep a whole crowd, or fizzle out, depending on how easily people are swayed by their neighbors."
+        "shows": "A small spark of fear can sweep a whole crowd, or fizzle out, depending on how easily people are swayed by their neighbors.",
+        "category": "Society and politics"
     },
     {
         "active": true,
@@ -106,7 +116,8 @@
         "name": "Game of Life",
         "package": "models",
         "module": "game_of_life",
-        "shows": "A few simple rules can produce endless complexity: patterns that move, grow and reproduce."
+        "shows": "A few simple rules can produce endless complexity: patterns that move, grow and reproduce.",
+        "category": "Patterns and physics"
     },
     {
         "active": true,
@@ -116,7 +127,8 @@
         "name": "Big Box",
         "package": "capital",
         "module": "bigbox",
-        "shows": "Whether local shops survive depends on how much shoppers prefer them, how far they will travel and how deep the big store's pockets are."
+        "shows": "Whether local shops survive depends on how much shoppers prefer them, how far they will travel and how deep the big store's pockets are.",
+        "category": "Economics"
     },
     {
         "active": true,
@@ -126,7 +138,8 @@
         "name": "Fireflies",
         "package": "models",
         "module": "firefly",
-        "shows": "Order can arise without a conductor: local adjustments can pull a whole population toward blinking together."
+        "shows": "Order can arise without a conductor: local adjustments can pull a whole population toward blinking together.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -136,7 +149,8 @@
         "name": "Flocking",
         "package": "models",
         "module": "flocking",
-        "shows": "A flock needs no leader: it can form from each bird's simple reactions to the birds near it."
+        "shows": "A flock needs no leader: it can form from each bird's simple reactions to the birds near it.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -146,7 +160,8 @@
         "name": "Babysitting Co-op",
         "package": "models",
         "module": "coop",
-        "shows": "A recession can be a shortage of money rather than of anything real, and printing more coupons can cure it."
+        "shows": "A recession can be a shortage of money rather than of anything real, and printing more coupons can cure it.",
+        "category": "Economics"
     },
     {
         "active": true,
@@ -156,7 +171,8 @@
         "name": "Wolfram's Cellular Automata",
         "package": "models",
         "module": "wolfram",
-        "shows": "Some of the simplest possible rules produce patterns as complex as anything in nature."
+        "shows": "Some of the simplest possible rules produce patterns as complex as anything in nature.",
+        "category": "Patterns and physics"
     },
     {
         "active": true,
@@ -166,7 +182,8 @@
         "name": "Schelling's Height Model",
         "package": "models",
         "module": "height",
-        "shows": "A small, steady push in selection can change a population a great deal over many generations."
+        "shows": "A small, steady push in selection can change a population a great deal over many generations.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -176,7 +193,8 @@
         "name": "Sandpile",
         "package": "models",
         "module": "sandpile",
-        "shows": "Systems can organize themselves to the brink of collapse, where a single grain can set off a tiny slide or a huge one."
+        "shows": "Systems can organize themselves to the brink of collapse, where a single grain can set off a tiny slide or a huge one.",
+        "category": "Patterns and physics"
     },
     {
         "active": true,
@@ -186,7 +204,8 @@
         "name": "Activation-Inhibition Patterns",
         "package": "models",
         "module": "act_in",
-        "shows": "Spots and stripes like those on animal fur can come from local activation and longer-range inhibition alone."
+        "shows": "Spots and stripes like those on animal fur can come from local activation and longer-range inhibition alone.",
+        "category": "Patterns and physics"
     },
     {
         "active": true,
@@ -196,7 +215,8 @@
         "name": "Edgeworth Box",
         "package": "capital",
         "module": "edgeworthbox",
-        "shows": "Trade between two people can leave both better off, and ends where no further swap would help either."
+        "shows": "Trade between two people can leave both better off, and ends where no further swap would help either.",
+        "category": "Economics"
     },
     {
         "active": true,
@@ -206,7 +226,8 @@
         "name": "Party",
         "package": "models",
         "module": "party",
-        "shows": "A party can snowball or fizzle, depending on whether the beer keeps pace with the guests."
+        "shows": "A party can snowball or fizzle, depending on whether the beer keeps pace with the guests.",
+        "category": "Society and politics"
     },
     {
         "active": true,
@@ -216,7 +237,8 @@
         "name": "Emergent Paths",
         "package": "models",
         "module": "paths",
-        "shows": "Walkers following each other's footsteps lay down a network of paths no one planned."
+        "shows": "Walkers following each other's footsteps lay down a network of paths no one planned.",
+        "category": "Society and politics"
     },
     {
         "active": true,
@@ -226,7 +248,8 @@
         "name": "Voting",
         "package": "models",
         "module": "voting",
-        "shows": "From a random start, local conformity quickly sorts a population into solid blocks of opinion."
+        "shows": "From a random start, local conformity quickly sorts a population into solid blocks of opinion.",
+        "category": "Society and politics"
     },
     {
         "active": true,
@@ -236,7 +259,8 @@
         "name": "Rumor Mill",
         "package": "models",
         "module": "rumor_mill",
-        "shows": "News spreads in an S-shaped curve: slowly, then explosively, then slowly again as tellers mostly reach people who already know."
+        "shows": "News spreads in an S-shaped curve: slowly, then explosively, then slowly again as tellers mostly reach people who already know.",
+        "category": "Society and politics"
     },
     {
         "active": true,
@@ -246,7 +270,8 @@
         "name": "Rock Paper Scissors",
         "package": "models",
         "module": "rock_paper_scissors",
-        "shows": "Cyclic competition can keep all three species alive, in waves chasing one another across the land."
+        "shows": "Cyclic competition can keep all three species alive, in waves chasing one another across the land.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -256,7 +281,8 @@
         "name": "Ising Magnet",
         "package": "models",
         "module": "ising",
-        "shows": "Below a critical temperature, local alignment spreads until the whole material is magnetized; above it, disorder wins."
+        "shows": "Below a critical temperature, local alignment spreads until the whole material is magnetized; above it, disorder wins.",
+        "category": "Patterns and physics"
     },
     {
         "active": true,
@@ -266,7 +292,8 @@
         "name": "Brian's Brain",
         "package": "models",
         "module": "brians_brain",
-        "shows": "A random start breaks up into gliders streaking across the grid, a simple picture of waves of activity in a brain."
+        "shows": "A random start breaks up into gliders streaking across the grid, a simple picture of waves of activity in a brain.",
+        "category": "Patterns and physics"
     },
     {
         "active": true,
@@ -276,7 +303,8 @@
         "name": "Diffusion Limited Aggregation",
         "package": "models",
         "module": "dla",
-        "shows": "Random wandering builds branching, fractal shapes like frost, lightning and coral."
+        "shows": "Random wandering builds branching, fractal shapes like frost, lightning and coral.",
+        "category": "Patterns and physics"
     },
     {
         "active": true,
@@ -286,7 +314,8 @@
         "name": "Virus",
         "package": "models",
         "module": "virus",
-        "shows": "Epidemics rise, peak and fade as immunity builds, and come back in later waves as it wears off."
+        "shows": "Epidemics rise, peak and fade as immunity builds, and come back in later waves as it wears off.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -296,7 +325,8 @@
         "name": "Termites",
         "package": "models",
         "module": "termites",
-        "shows": "Creatures following simple rules, with no plan and no leader, can gather scattered material into a few big piles."
+        "shows": "Creatures following simple rules, with no plan and no leader, can gather scattered material into a few big piles.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -306,7 +336,8 @@
         "name": "Traffic Basic",
         "package": "models",
         "module": "traffic",
-        "shows": "Traffic jams can form with no accident or bottleneck at all, and they drift backward along the road even though every car in them is driving forward."
+        "shows": "Traffic jams can form with no accident or bottleneck at all, and they drift backward along the road even though every car in them is driving forward.",
+        "category": "Society and politics"
     },
     {
         "active": true,
@@ -316,7 +347,8 @@
         "name": "Prisoner's Dilemma",
         "package": "models",
         "module": "prisoners_dilemma",
-        "shows": "Cooperation can survive among the selfish when cooperators cluster together, in patterns of invasion and recovery that never settle down."
+        "shows": "Cooperation can survive among the selfish when cooperators cluster together, in patterns of invasion and recovery that never settle down.",
+        "category": "Society and politics"
     },
     {
         "active": true,
@@ -326,7 +358,8 @@
         "name": "Heatbugs",
         "package": "models",
         "module": "heatbugs",
-        "shows": "No bug can keep itself warm alone, so bugs gather into huddles that warm one another, without any bug meaning to form a group."
+        "shows": "No bug can keep itself warm alone, so bugs gather into huddles that warm one another, without any bug meaning to form a group.",
+        "category": "Life and ecology"
     },
     {
         "active": true,
@@ -336,6 +369,7 @@
         "name": "Ethnocentrism",
         "package": "models",
         "module": "ethnocentrism",
-        "shows": "Favoring your own kind can win out without any prejudice built in: helpers who keep their help among themselves outbreed everyone else."
+        "shows": "Favoring your own kind can win out without any prejudice built in: helpers who keep their help among themselves outbreed everyone else.",
+        "category": "Society and politics"
     }
 ]
