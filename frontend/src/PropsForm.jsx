@@ -51,7 +51,7 @@ export default function PropsForm({ props, disabled, onSubmit }) {
         </label>
       ))}
       <button className="primary" type="submit" disabled={disabled}>
-        Make a new model
+        Use these parameters
       </button>
     </form>
   );

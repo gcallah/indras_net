@@ -25,7 +25,12 @@ export function saveApi(url) {
   localStorage.setItem(KEY, url);
 }
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  constructor(message, status = 0) {
+    super(message);
+    this.status = status;
+  }
+}
 
 async function call(base, method, path, body) {
   let res;
@@ -47,7 +52,7 @@ async function call(base, method, path, body) {
   }
   if (!res.ok) {
     const msg = (data && data.message) || text || res.statusText;
-    throw new ApiError(msg);
+    throw new ApiError(msg, res.status);
   }
   // Some endpoints return a JSON string that itself holds JSON.
   if (typeof data === "string") {

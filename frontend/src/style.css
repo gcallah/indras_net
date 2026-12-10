@@ -210,6 +210,13 @@ input:focus-visible, button:focus-visible, a:focus-visible {
   padding: .7rem 1rem;
   white-space: pre-wrap;
 }
+.notice {
+  color: var(--ink-muted);
+  border: 1px solid var(--panel-edge);
+  border-left: 3px solid var(--gold);
+  border-radius: .6rem;
+  padding: .7rem 1rem;
+}
 figure { margin: 0 0 1.2rem; }
 figcaption { color: var(--ink-muted); font-size: .9rem; margin-bottom: .6rem; }
 /* Model views: dark chart surfaces, chrome recessive, data in colour. */

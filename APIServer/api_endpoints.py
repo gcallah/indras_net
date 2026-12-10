@@ -345,6 +345,10 @@ class RunModel(Resource):
             print(f'Executing for key {exec_key}')
             model = modelManager.run_model(exec_key, run_time)
             return json_converter(model)
+        except wz.NotFound:
+            # no such model (or its process has ended): the client may
+            # make it again
+            raise
         except Exception as err:
             raise wz.InternalServerError(f"Server error: {str(err)}")
 

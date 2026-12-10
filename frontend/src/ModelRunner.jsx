@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError } from "./api.js";
 import PropsForm from "./PropsForm.jsx";
 import Grid from "./Grid.jsx";
 import PopChart from "./PopChart.jsx";
@@ -18,6 +19,8 @@ export default function ModelRunner({ client, model }) {
   const [periods, setPeriods] = useState(10);
   const [error, setError] = useState(null);
   const execKey = useRef(null);
+  const lastProps = useRef(null);
+  const [notice, setNotice] = useState(null);
   const playRef = useRef(false);
 
   const release = useCallback(() => {
@@ -31,6 +34,8 @@ export default function ModelRunner({ client, model }) {
       setPlaying(false);
       setBusy(true);
       setError(null);
+      setNotice(null);
+      lastProps.current = p;
       try {
         if (execKey.current) {
           await client.clear(execKey.current).catch(() => {});
@@ -69,14 +74,30 @@ export default function ModelRunner({ client, model }) {
   }, [client, model.modelID, create, release]);
 
   // One request at a time: each run waits for the last one to come back.
+  // The server ends a model's process when it restarts (as it does when the
+  // site is updated) or when the model has sat idle for an hour; then the
+  // model is made again from the same parameters and the run goes ahead.
   const runOnce = useCallback(
     async (n) => {
-      const m = await client.run(execKey.current, n);
+      let m;
+      try {
+        m = await client.run(execKey.current, n);
+      } catch (e) {
+        if (!(e instanceof ApiError && e.status === 404 && lastProps.current)) throw e;
+        const fresh = await client.create(model.modelID, lastProps.current);
+        execKey.current = fresh.exec_key;
+        setNotice(
+          "The server had shut this model down (it does when the site is " +
+            "updated, or after an hour idle), so it was started again with " +
+            "the same parameters, from period 0."
+        );
+        m = await client.run(execKey.current, n);
+      }
       setState(m);
       const text = await client.msgs(execKey.current).catch(() => "");
       setMsgs(typeof text === "string" ? text : "");
     },
-    [client]
+    [client, model.modelID]
   );
 
   const run = async () => {
@@ -169,6 +190,7 @@ export default function ModelRunner({ client, model }) {
           </div>
 
           {error && <p className="error">{error}</p>}
+          {notice && !error && <p className="notice">{notice}</p>}
 
           {state && (
             <>

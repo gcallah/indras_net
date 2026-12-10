@@ -196,6 +196,16 @@ class TestAPI(TestCase):
         rv = err_return("error message")
         self.assertEqual(rv, {"Error:": "error message"})
 
+    def test_run_unknown_model(self):
+        """
+        Running a model the server doesn't have is a 404, so the runner
+        knows it can make the model again.
+        """
+        with app.test_client() as client:
+            response = client.put("/models/run/1",
+                                  json={"exec_key": "no-such-model"})
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+
     @skip
     def test_no_model_found_for_name(self):
         with app.test_client() as client:
