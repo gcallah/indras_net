@@ -14,8 +14,10 @@ const GROUPS = [
     "Predators and prey, epidemics, flocks, fireflies, fires and insects at work."],
   ["Patterns and physics",
     "Cellular automata, magnets, sandpiles and crystals: complex patterns from simple rules."],
-  ["Testing", "A toy model for checking that the system works."],
 ];
+// Models for checking the system, not for visitors: left off the list,
+// though #/model/<id> still opens them.
+const HIDDEN = new Set(["Testing"]);
 const OTHER = "Other models";
 const KEY = "indra-open-groups";
 
@@ -30,7 +32,10 @@ function loadOpen() {
 function grouped(models) {
   const known = new Map(GROUPS.map(([name, blurb]) => [name, { name, blurb, models: [] }]));
   const other = { name: OTHER, blurb: "", models: [] };
-  for (const m of models) (known.get(m.category) || other).models.push(m);
+  for (const m of models) {
+    if (HIDDEN.has(m.category)) continue;
+    (known.get(m.category) || other).models.push(m);
+  }
   return [...known.values(), other].filter((g) => g.models.length > 0);
 }
 
