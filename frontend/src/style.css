@@ -168,7 +168,12 @@ input:focus-visible, button:focus-visible, a:focus-visible {
   text-decoration: none;
   transition: border-color .2s, transform .2s;
 }
+.card { cursor: pointer; }
 .card:hover { border-color: var(--gold); transform: translateY(-2px); color: var(--ink); }
+.card p { cursor: text; }
+.card h2 a { color: inherit; text-decoration: none; }
+.card h2 a:hover { color: var(--gold-soft); }
+.card a.go { text-decoration: none; align-self: flex-start; }
 .card p { color: var(--ink-muted); margin: 0 0 .7rem; }
 .card p:last-of-type { flex: 1; margin-bottom: 1rem; }
 .card .shows { font-size: .88rem; }

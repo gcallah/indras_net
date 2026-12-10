@@ -33,6 +33,14 @@ function grouped(models) {
   return [...known.values(), other].filter((g) => g.models.length > 0);
 }
 
+// A card is not one big link, so its text can be selected; a click on it
+// (but not the end of a drag that selected text) still opens the model.
+function openCard(e, id) {
+  if (e.target.closest("a")) return;
+  if (window.getSelection().toString()) return;
+  window.location.hash = `#/model/${id}`;
+}
+
 export default function ModelList({ models }) {
   const [open, setOpen] = useState(loadOpen);
 
@@ -71,12 +79,14 @@ export default function ModelList({ models }) {
           <ul className="cards">
             {g.models.map((m) => (
               <li key={m.modelID}>
-                <a className="card" href={`#/model/${m.modelID}`}>
-                  <h2>{m.name}</h2>
+                <article className="card" onClick={(e) => openCard(e, m.modelID)}>
+                  <h2>
+                    <a href={`#/model/${m.modelID}`}>{m.name}</a>
+                  </h2>
                   <p>{m.doc}</p>
                   {m.shows && <p className="shows"><strong>It shows:</strong> {m.shows}</p>}
-                  <span className="go">Run it →</span>
-                </a>
+                  <a className="go" href={`#/model/${m.modelID}`}>Run it →</a>
+                </article>
               </li>
             ))}
           </ul>
