@@ -40,6 +40,11 @@ HTMLFILES = $(shell ls $(PTML_DIR)/*.ptml | sed -e 's/.ptml/.html/' | sed -e 's/
 
 local: $(HTMLFILES) $(INCS)
 
+# the models page is built from the model catalogue; always rebuilt,
+# since common.mk's %.py rule stops us listing the script as a prerequisite
+$(PTML_DIR)/models.ptml: FORCE
+	bin/models_page.py db/models.json > $@
+
 # the picture shown when a link to the site is shared (Open Graph)
 images/og-image.png: $(PTML_DIR)/og-image.html net-bg.jpg
 	bin/og_image.sh $< $@

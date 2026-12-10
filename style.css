@@ -414,6 +414,50 @@ body.home .card .links a.run {
     margin-bottom: .4rem;
 }
 
+/* --- Inner pages (models.html) ---------------------------------- */
+.page-head {
+    padding: 4.5rem 0 3.5rem;
+    border-bottom: 1px solid var(--panel-edge);
+    background:
+        linear-gradient(90deg, var(--night) 0%, rgba(13, 18, 48, .88) 45%,
+            rgba(13, 18, 48, .35) 100%),
+        url(net-bg.jpg) right center / cover no-repeat,
+        #0a0f1e;
+}
+body.home .page-head h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.6rem, 7vw, 4.2rem);
+    font-weight: 400;
+    line-height: 1.05;
+    color: var(--ink);
+    margin: .5rem 0 1rem;
+}
+body.home .page-head p.lede {
+    max-width: 38rem;
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: var(--ink);
+}
+.page-head .actions {
+    margin-top: 1.6rem;
+}
+body.home .page-head a.button {
+    padding: .5rem 1.1rem;
+    font-size: .95rem;
+}
+body.home .card p.shows {
+    font-size: .92rem;
+    color: var(--ink-muted);
+}
+body.home .card p.shows strong {
+    color: var(--gold-soft);
+    font-weight: 600;
+}
+body.home .card p.links {
+    flex-grow: 0;
+    margin-bottom: 0;
+}
+
 /* --- How it works ----------------------------------------------- */
 .steps {
     display: grid;
