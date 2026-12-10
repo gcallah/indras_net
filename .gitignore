@@ -65,3 +65,15 @@ APIServer/APIServer.ini
 APIServer/APIServer.service
 APIServer/wsgi.py
 agents.md
+
+# Local leftovers, not source:
+# ml/ was removed from the repo (072f086e1); only editor backups remain
+/ml/
+# scratch notebooks and notebooks generated next to their models
+Untitled*.ipynb
+/models/*.ipynb
+# nbconvert output
+/notebooks/*.tex
+/notebooks/output_*.png
+# webapp/ was retired (62c9b9b96); ignore any local copy left behind
+/webapp/
