@@ -62,16 +62,7 @@ HEAD = """<!DOCTYPE html>
 
 FOOT = """  </main>
 
-  <footer class="home-footer">
-    <div class="home-wrap">
-      <p>
-        Indra was created by
-        <a href="https://gcallah.github.io/">Gene Callahan</a>,
-        with many contributors. <a href="about.html">About the project</a>.
-        Free software under the GNU General Public License.
-      </p>
-    </div>
-  </footer>
+<!--include footer.txt -->
 
 </body>
 

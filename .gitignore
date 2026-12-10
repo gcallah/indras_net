@@ -1,5 +1,6 @@
 .Rdata
 *.txt
+!templates/*.txt
 # Except the docker requirement.txt
 !/docker/*.txt
 profiler/profiles/*

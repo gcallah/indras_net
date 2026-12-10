@@ -1,61 +1,160 @@
-
+<!DOCTYPE html>
 <html>
-    <head>
+
+<head>
 <!--include head.txt -->
-        <title>
-            Indra Architecture
-        </title>
-    </head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+    content="How Indra is built: the agent engine, the models, the API server and the web runner.">
+  <title>
+    Indra Architecture
+  </title>
+</head>
 
-    <body>
+<body class="home">
 <!--include menu.txt -->
-<!--include logo.txt -->
-        <h1>
-            Indra Architecture
-        </h1>
 
+  <header class="page-head">
+    <div class="home-wrap">
+      <p class="eyebrow">
+        Architecture
+      </p>
+      <h1>
+        How Indra is built
+      </h1>
+      <p class="lede">
+        Four layers: an engine of agents and spaces, models written on top of
+        it, a server that runs them, and a web page that drives the server.
+      </p>
+    </div>
+  </header>
 
-  <h2>
-    Project Architecture
-  </h2>
+  <main>
+    <section class="section">
+      <div class="home-wrap">
+        <h2>
+          The layers
+        </h2>
+        <div class="steps">
+          <div class="step">
+            <h3>
+              The engine
+            </h3>
+            <p>
+              The <a href="lib/index.html">lib</a> package: agents, groups,
+              spaces, environments and models. Everything in a model is
+              built from these few pieces.
+            </p>
+          </div>
+          <div class="step">
+            <h3>
+              The models
+            </h3>
+            <p>
+              Each model in <a href="models/index.html">models</a> and
+              <a href="capital/index.html">capital</a> is a short Python
+              module: its groups, its agents' actions and its parameters.
+            </p>
+          </div>
+          <div class="step">
+            <h3>
+              The server and the runner
+            </h3>
+            <p>
+              The <a href="APIServer/index.html">API server</a> runs models
+              on request; the <a href="run/">runner</a>, a web page, asks it
+              to create, run and report on them.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <h3>
-    Agents and Composites
-  </h3>
+    <section class="section">
+      <div class="home-wrap two-col">
+        <div>
+          <h2>
+            Agents and groups
+          </h2>
+          <p>
+            An <b>agent</b> (<code>lib/agent.py</code>) is anything that acts:
+            each period it runs its action, which can look at its neighbors,
+            change its own state, move, or switch to another group. An agent
+            may also have a limited life.
+          </p>
+          <p>
+            A <b>group</b> (<code>lib/group.py</code>) is itself an agent made
+            of agents, so groups can hold groups. Models sort their agents into
+            groups, such as wolves and sheep, or red and blue residents, and
+            each group's size over time is the population history the runner
+            charts.
+          </p>
+        </div>
+        <div>
+          <h2>
+            Spaces and environments
+          </h2>
+          <p>
+            A <b>space</b> (<code>lib/space.py</code>) is a group laid out on a
+            grid, at most one member to a cell. It finds an agent's neighbors
+            (Moore or von Neumann neighborhoods, or any rectangular or circular
+            region) and places and moves agents.
+          </p>
+          <p>
+            The <b>environment</b> (<code>lib/env.py</code>) is the space a
+            model runs in. Each period it runs every agent, then its own
+            action, records the population history, and handles births and
+            group switches.
+          </p>
+        </div>
+      </div>
+    </section>
 
-  <h3>
-    The User, the Menu, and the Environment
-  </h3>
+    <section class="section">
+      <div class="home-wrap two-col">
+        <div>
+          <h2>
+            Models
+          </h2>
+          <p>
+            A <b>model</b> (<code>lib/model.py</code>) names its groups, how
+            many members each starts with, what action they take and what color
+            they are drawn in. Its parameters (grid size, densities,
+            thresholds) are listed in a props file, so the runner can ask for
+            them. Models that need speed compute a whole period at once in the
+            environment's action.
+          </p>
+          <p>
+            The catalogue in <code>db/models.json</code> lists every model with
+            a description of what it is and what it shows; the
+            <a href="models.html">models page</a> and the runner are both built
+            from it.
+          </p>
+        </div>
+        <div>
+          <h2>
+            The server and the runner
+          </h2>
+          <p>
+            The API server (Flask-RESTX) gives each model it creates a process
+            of its own, reached through a local socket, so any of the web
+            server's workers can serve any model, and one model's run doesn't
+            hold up another's. Idle models are shut down after an hour.
+          </p>
+          <p>
+            The runner (React, in <code>frontend/</code>) lists the models, asks
+            for their parameters, and draws each period's grid and population
+            chart. The site is served by GitHub Pages; the API runs on
+            PythonAnywhere, and every change that passes the tests on GitHub
+            Actions is deployed there.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  <p>
-    The
-    <a href="https://github.com/gcallah/Indra/blob/master/indra/user.py">
-      user
-    </a>
-    is of course given control to run the program and to display its data.
-    But the key idea here is that the "user" appears as another node in
-    Indra's net, meaning the agents can conceivably "see" the user and
-    interact with him/her.
-    His primary method of interface is through the
-    <a href="https://github.com/gcallah/Indra/blob/master/indra/menu.py">
-      menu
-    </a>, but more complicated interactions are possible.
-  </p>
+<!--include footer.txt -->
 
-  <h3>
-    Graphics Capabilities
-  </h3>
-  <p>
-    We currently have fairly extensive graphics capabilities built in
-    to the system through
-    <a href="https://en.wikipedia.org/wiki/Matplotlib">
-      matplotlib.
-    </a>
-    These include plotting changes in agent populations, tracing agent
-    movement (live) on a scatter plot, and examining the
-    object-hierarchy at play in a program at any point in time.
-  </p>
+</body>
 
-
-    </body>
 </html>

@@ -458,6 +458,23 @@ body.home .card p.links {
     margin-bottom: 0;
 }
 
+body.home ul.names {
+    list-style: none;
+    padding: 0;
+    margin-top: 1.5rem;
+    columns: 3 12rem;
+    column-gap: 2rem;
+}
+body.home ul.names li {
+    margin: 0 0 .6rem;
+    font-size: 1.05rem;
+}
+body.home code {
+    font-family: var(--mono);
+    font-size: .9em;
+    color: var(--gold-soft);
+}
+
 /* --- How it works ----------------------------------------------- */
 .steps {
     display: grid;

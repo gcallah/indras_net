@@ -1,49 +1,135 @@
+<!DOCTYPE html>
 <html>
-    <head>
+
+<head>
 <!--include head.txt -->
-        <title>
-            Indra Source Code
-        </title>
-    </head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+    content="Documentation for Indra's Python packages: the engine, the models and the API server.">
+  <title>
+    Indra Source Code
+  </title>
+</head>
 
-    <body>
+<body class="home">
 <!--include menu.txt -->
-<!--include logo.txt -->
-        <h1>
-            Indra Source Code
-        </h1>
 
-        <p>
-            Packages:
-        </p>
+  <header class="page-head">
+    <div class="home-wrap">
+      <p class="eyebrow">
+        Code
+      </p>
+      <h1>
+        Indra's source code
+      </h1>
+      <p class="lede">
+        Documentation for each of Indra's Python packages, generated from the
+        code. The source itself is on GitHub.
+      </p>
+      <div class="actions">
+        <a class="button primary"
+          href="https://github.com/gcallah/indras_net">Read the code on GitHub</a>
+        <a class="button" href="architecture.html">How it fits together</a>
+      </div>
+    </div>
+  </header>
 
-        <ul>
+  <main>
+    <section class="section">
+      <div class="home-wrap">
+        <h2>
+          Packages
+        </h2>
+        <div class="cards">
+          <article class="card">
+            <h3>
+              lib
+            </h3>
+            <p>
+              The engine: agents, groups, spaces, environments, models and the
+              actions models use.
+            </p>
+            <p class="links">
+              <a class="run" href="lib/index.html">Documentation</a>
+              <a href="https://github.com/gcallah/indras_net/tree/master/lib">Source</a>
+            </p>
+          </article>
 
-            <li>
-                <a href="lib/index.html">lib</a>
-            </li>
+          <article class="card">
+            <h3>
+              models
+            </h3>
+            <p>
+              Most of the models: segregation, predator and prey, forest fire,
+              the Game of Life and the models after the NetLogo library.
+            </p>
+            <p class="links">
+              <a class="run" href="models/index.html">Documentation</a>
+              <a href="https://github.com/gcallah/indras_net/tree/master/models">Source</a>
+            </p>
+          </article>
 
-            <li>
-                <a href="models/index.html">models</a>
-            </li>
+          <article class="card">
+            <h3>
+              capital
+            </h3>
+            <p>
+              Economic models: Menger's origin of money, the Edgeworth box,
+              Big Box, and the capital structure project.
+            </p>
+            <p class="links">
+              <a class="run" href="capital/index.html">Documentation</a>
+              <a href="https://github.com/gcallah/indras_net/tree/master/capital">Source</a>
+            </p>
+          </article>
 
-            <li>
-                <a href="capital/index.html">capital</a>
-            </li>
+          <article class="card">
+            <h3>
+              APIServer
+            </h3>
+            <p>
+              The API server that creates and runs models, each in a process of
+              its own, for the web runner.
+            </p>
+            <p class="links">
+              <a class="run" href="APIServer/index.html">Documentation</a>
+              <a href="https://github.com/gcallah/indras_net/tree/master/APIServer">Source</a>
+            </p>
+          </article>
 
-            <li>
-                <a href="APIServer/index.html">APIServer</a>
-            </li>
+          <article class="card">
+            <h3>
+              db
+            </h3>
+            <p>
+              The model catalogue (<code>models.json</code>), the model groups,
+              and the code that reads them.
+            </p>
+            <p class="links">
+              <a href="https://github.com/gcallah/indras_net/tree/master/db">Source</a>
+            </p>
+          </article>
 
-            <li>
-                <a href="db/index.html">db</a>
-            </li>
+          <article class="card">
+            <h3>
+              frontend
+            </h3>
+            <p>
+              The web runner, in React: the model list, the parameter forms,
+              and the grid and population chart.
+            </p>
+            <p class="links">
+              <a class="run" href="run/">Run it</a>
+              <a href="https://github.com/gcallah/indras_net/tree/master/frontend">Source</a>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
 
-        </ul>
+<!--include footer.txt -->
 
-        <p>
-            Background header photo by Samuel Scrimshaw on Unsplash.
-        </p>
+</body>
 
-    </body>
 </html>
